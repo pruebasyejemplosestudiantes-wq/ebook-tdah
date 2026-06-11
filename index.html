@@ -5,1369 +5,1373 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TDAH — Guía Interactiva</title>
 <style>
-  :root {
-    --primary: #2E86AB;
-    --secondary: #A23B72;
-    --accent: #F18F01;
-    --success: #4CAF50;
-    --bg: #F8F9FA;
-    --surface: #FFFFFF;
-    --text: #1A1A2E;
-    --text-muted: #6C757D;
-    --border: #E0E0E0;
-    --sidebar-w: 280px;
-    --radius: 12px;
-    --shadow: 0 4px 20px rgba(0,0,0,0.08);
-  }
-  [data-dark="true"] {
-    --bg: #0F1117;
-    --surface: #1C1F2E;
-    --text: #E8EAF0;
-    --text-muted: #9EA3B8;
-    --border: #2E3147;
-    --shadow: 0 4px 20px rgba(0,0,0,0.4);
-  }
+:root {
+  --primary: #2E86AB;
+  --secondary: #A23B72;
+  --accent: #F18F01;
+  --success: #4CAF50;
+  --bg: #F0EDE6;
+  --surface: #FDFAF5;
+  --text: #1C1C1C;
+  --text-muted: #6C6C6C;
+  --border: #D8D0C4;
+  --page-shadow: 0 8px 40px rgba(0,0,0,0.18);
+  --radius: 10px;
+  --nav-h: 56px;
+  --bottom-h: 64px;
+}
+[data-dark="true"] {
+  --bg: #111318;
+  --surface: #1C1F2A;
+  --text: #E8E6DF;
+  --text-muted: #8A8880;
+  --border: #2E2E3A;
+  --page-shadow: 0 8px 40px rgba(0,0,0,0.5);
+}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
 
-  html { scroll-behavior: smooth; }
+body {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+}
 
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    transition: background 0.3s, color 0.3s;
-    font-size: 16px;
-  }
+/* ── TOP NAV ─────────────────────────── */
+.top-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.nav-brand {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.btn-icon {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  transition: all 0.2s;
+  line-height: 1;
+}
+.btn-icon:hover { background: var(--primary); color: white; border-color: var(--primary); }
+#font-size-display { font-size: 0.75rem; color: var(--text-muted); min-width: 2rem; text-align: center; font-family: 'Segoe UI', sans-serif; }
+#chapters-btn { display: flex; align-items: center; gap: 0.3rem; }
 
-  /* ── PROGRESS BAR ── */
-  #progress-bar {
-    position: fixed;
-    top: 0; left: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--primary), var(--accent));
-    width: 0%;
-    z-index: 1000;
-    transition: width 0.1s;
-  }
+/* ── CHAPTER PANEL ───────────────────── */
+.chapters-panel {
+  position: fixed;
+  top: var(--nav-h); left: 0;
+  width: 290px;
+  height: calc(100vh - var(--nav-h));
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 190;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto;
+  padding: 1.5rem 1rem 2rem;
+}
+.chapters-panel.open { transform: translateX(0); }
+.chapters-panel h3 {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+.ch-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 0.2rem;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: 'Segoe UI', sans-serif;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.ch-item:hover, .ch-item.active {
+  background: rgba(46,134,171,0.1);
+  color: var(--primary);
+  font-weight: 600;
+}
+.ch-num {
+  background: var(--border);
+  color: var(--text-muted);
+  border-radius: 4px;
+  font-size: 0.65rem;
+  padding: 0.15rem 0.4rem;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.ch-item.active .ch-num { background: var(--primary); color: white; }
+.ch-progress-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 1.5rem;
+  overflow: hidden;
+}
+.ch-progress-fill { height: 100%; background: var(--primary); transition: width 0.4s; }
+.ch-stats {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.75rem;
+}
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 180;
+}
+.overlay.show { display: block; }
 
-  /* ── TOP NAV ── */
-  .top-nav {
-    position: fixed;
-    top: 4px; left: 0; right: 0;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 0.75rem 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 900;
-    box-shadow: var(--shadow);
-  }
-  .nav-brand { font-weight: 700; color: var(--primary); font-size: 1.1rem; }
-  .nav-controls { display: flex; gap: 0.5rem; align-items: center; }
-  .btn-icon {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 0.4rem 0.7rem;
-    cursor: pointer;
-    font-size: 0.85rem;
-    transition: all 0.2s;
-  }
-  .btn-icon:hover { background: var(--primary); color: white; border-color: var(--primary); }
-  #font-size-display { min-width: 2.5rem; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+/* ── BOOK VIEWPORT ───────────────────── */
+.book-viewport {
+  position: fixed;
+  top: var(--nav-h);
+  left: 0; right: 0;
+  bottom: var(--bottom-h);
+  overflow: hidden;
+}
 
-  /* ── SIDEBAR ── */
-  .sidebar {
-    position: fixed;
-    top: 57px; left: 0;
-    width: var(--sidebar-w);
-    height: calc(100vh - 57px);
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-    padding: 1.5rem 1rem;
-    z-index: 800;
-    transform: translateX(0);
-    transition: transform 0.3s;
-  }
-  .sidebar.hidden { transform: translateX(-100%); }
-  .sidebar h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 1rem; }
-  .toc-item {
-    display: block;
-    padding: 0.5rem 0.75rem;
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--text-muted);
-    font-size: 0.875rem;
-    margin-bottom: 0.25rem;
-    transition: all 0.2s;
-    cursor: pointer;
-    border: none;
-    background: none;
-    width: 100%;
-    text-align: left;
-  }
-  .toc-item:hover, .toc-item.active {
-    background: rgba(46,134,171,0.12);
-    color: var(--primary);
-    font-weight: 600;
-  }
-  .toc-item .toc-num { font-size: 0.7rem; opacity: 0.6; margin-right: 0.4rem; }
-  .toc-progress {
-    height: 2px;
-    background: var(--border);
-    border-radius: 2px;
-    margin-top: 1.5rem;
-    overflow: hidden;
-  }
-  .toc-progress-fill {
-    height: 100%;
-    background: var(--primary);
-    transition: width 0.3s;
-    width: 0%;
-  }
-  .reading-stats { margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted); }
+/* ── PAGES ───────────────────────────── */
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.5rem 1rem 1rem;
+  overflow-y: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(.4,0,.2,1);
+  transform: translateX(60px);
+  -webkit-overflow-scrolling: touch;
+}
+.page.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+.page.exit-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  pointer-events: none;
+}
+.page.exit-right {
+  opacity: 0;
+  transform: translateX(60px);
+  pointer-events: none;
+}
 
-  /* ── MAIN CONTENT ── */
-  .main-content {
-    margin-left: var(--sidebar-w);
-    padding: 5rem 2rem 4rem;
-    max-width: calc(var(--sidebar-w) + 860px);
-    transition: margin-left 0.3s;
-  }
-  .main-content.full { margin-left: 0; max-width: 860px; margin: 0 auto; padding: 5rem 2rem 4rem; }
+/* The "book page" card */
+.page-card {
+  background: var(--surface);
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: var(--page-shadow);
+  width: 100%;
+  max-width: 720px;
+  min-height: 100%;
+  padding: 2.5rem 3rem 3rem;
+  position: relative;
+  border-left: 4px solid var(--primary);
+}
+.page-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -8px; bottom: 0;
+  width: 8px;
+  background: linear-gradient(90deg, rgba(0,0,0,0.08), transparent);
+  border-radius: 4px 0 0 4px;
+}
 
-  /* ── COVER ── */
-  .cover {
-    min-height: 70vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 3rem 2rem;
-    background: linear-gradient(135deg, #1a3a4a 0%, #2E86AB 50%, #1a3a4a 100%);
-    border-radius: var(--radius);
-    color: white;
-    margin-bottom: 3rem;
-    position: relative;
-    overflow: hidden;
-  }
-  .cover::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  }
-  .cover-badge {
-    background: rgba(255,255,255,0.15);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.25);
-    border-radius: 50px;
-    padding: 0.4rem 1rem;
-    font-size: 0.8rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 1.5rem;
-  }
-  .cover h1 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1.1;
-    margin-bottom: 1rem;
-  }
-  .cover h1 span { color: #F18F01; }
-  .cover p { font-size: 1.1rem; opacity: 0.85; max-width: 500px; margin-bottom: 2rem; }
-  .cover-stats {
-    display: flex;
-    gap: 2rem;
-    margin-bottom: 2.5rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .cover-stat { text-align: center; }
-  .cover-stat .num { font-size: 2rem; font-weight: 800; color: var(--accent); }
-  .cover-stat .label { font-size: 0.75rem; opacity: 0.7; }
-  .btn-start {
-    background: var(--accent);
-    color: white;
-    border: none;
-    padding: 1rem 2.5rem;
-    border-radius: 50px;
-    font-size: 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: 0 8px 25px rgba(241,143,1,0.4);
-    position: relative;
-    z-index: 1;
-  }
-  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(241,143,1,0.5); }
+/* ── COVER PAGE ──────────────────────── */
+.cover-page .page-card {
+  border-left: none;
+  background: linear-gradient(160deg, #0D3349 0%, #1a5276 40%, #2E86AB 80%, #1a5276 100%);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: calc(100vh - var(--nav-h) - var(--bottom-h) - 2.5rem);
+  padding: 3rem 2.5rem;
+}
+.cover-page .page-card::before { display: none; }
+.cover-badge {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 50px;
+  padding: 0.35rem 1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: 'Segoe UI', sans-serif;
+  margin-bottom: 2rem;
+}
+.cover-page h1 {
+  font-size: clamp(1.8rem, 4.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+}
+.cover-page h1 span { color: #F18F01; }
+.cover-page p {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 1rem;
+  opacity: 0.82;
+  max-width: 420px;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+}
+.cover-stats {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cover-stat .num { font-size: 2.2rem; font-weight: 800; color: #F18F01; font-family: 'Segoe UI', sans-serif; }
+.cover-stat .lbl { font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; opacity: 0.65; }
+.btn-start {
+  background: #F18F01;
+  color: white;
+  border: none;
+  padding: 0.9rem 2.5rem;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Segoe UI', sans-serif;
+  transition: all 0.25s;
+  box-shadow: 0 6px 20px rgba(241,143,1,0.45);
+  letter-spacing: 0.02em;
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(241,143,1,0.55); }
 
-  /* ── CHAPTER ── */
-  .chapter {
-    margin-bottom: 4rem;
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
-  }
-  .chapter.visible { opacity: 1; transform: translateY(0); }
+/* ── CHAPTER HEADER ──────────────────── */
+.ch-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.ch-badge {
+  background: var(--primary);
+  color: white;
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.ch-header h2 {
+  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+  color: var(--primary);
+  line-height: 1.25;
+  font-weight: 700;
+}
+p { line-height: 1.85; margin-bottom: 1rem; font-size: 0.975rem; }
 
-  .chapter-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid var(--border);
-  }
-  .chapter-num {
-    background: var(--primary);
-    color: white;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 0.9rem;
-    flex-shrink: 0;
-  }
-  .chapter h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); color: var(--primary); }
+/* ── CALLOUT ──────────────────────────── */
+.callout {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 4px solid;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 0.9rem;
+}
+.callout.info { background: rgba(46,134,171,0.08); border-color: var(--primary); }
+.callout.warning { background: rgba(241,143,1,0.08); border-color: var(--accent); }
+.callout.danger { background: rgba(162,59,114,0.08); border-color: var(--secondary); }
+.callout.success { background: rgba(76,175,80,0.08); border-color: var(--success); }
+.callout strong { display: block; margin-bottom: 0.35rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.callout.info strong { color: var(--primary); }
+.callout.warning strong { color: var(--accent); }
+.callout.danger strong { color: var(--secondary); }
+.callout.success strong { color: var(--success); }
 
-  .chapter p { line-height: 1.8; margin-bottom: 1rem; color: var(--text); }
+/* ── TYPE TABS ───────────────────────── */
+.type-tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.type-tab {
+  padding: 0.45rem 1rem;
+  border-radius: 50px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.82rem;
+  transition: all 0.2s;
+  font-family: 'Segoe UI', sans-serif;
+}
+.type-tab.active, .type-tab:hover { border-color: var(--primary); background: var(--primary); color: white; }
+.type-content { display: none; }
+.type-content.active { display: block; animation: fadeSlide 0.3s ease; }
 
-  /* ── CARDS ── */
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1rem;
-    margin: 1.5rem 0;
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    transition: transform 0.2s, box-shadow 0.2s;
-    cursor: default;
-  }
-  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-  .card-icon { font-size: 2rem; margin-bottom: 0.75rem; }
-  .card h3 { font-size: 1rem; margin-bottom: 0.5rem; color: var(--primary); }
-  .card p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; }
-  .card.highlight { border-color: var(--primary); background: rgba(46,134,171,0.05); }
+/* ── CARDS ───────────────────────────── */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; margin: 1.25rem 0; }
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+  font-family: 'Segoe UI', sans-serif;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.card-icon { font-size: 1.75rem; margin-bottom: 0.6rem; }
+.card h3 { font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary); }
+.card p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.55; margin: 0; }
+.card.highlight { border-color: var(--primary); background: rgba(46,134,171,0.05); }
 
-  /* ── TYPE SELECTOR ── */
-  .type-tabs {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
-  }
-  .type-tab {
-    padding: 0.5rem 1.2rem;
-    border-radius: 50px;
-    border: 2px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.875rem;
-    transition: all 0.2s;
-  }
-  .type-tab.active, .type-tab:hover { border-color: var(--primary); background: var(--primary); color: white; }
-  .type-content { display: none; }
-  .type-content.active { display: block; animation: fadeIn 0.3s ease; }
+/* ── CHECKLIST ───────────────────────── */
+.checklist { list-style: none; margin: 0.75rem 0; }
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 7px;
+  margin-bottom: 0.3rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: 1px solid transparent;
+  font-family: 'Segoe UI', sans-serif;
+}
+.checklist li:hover { background: rgba(46,134,171,0.06); border-color: var(--border); }
+.checklist li.checked { background: rgba(76,175,80,0.07); border-color: rgba(76,175,80,0.3); }
+.check-box {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem;
+  transition: all 0.2s;
+  margin-top: 2px;
+  color: transparent;
+}
+.checked .check-box { background: var(--success); border-color: var(--success); color: white; }
+.check-label { font-size: 0.875rem; line-height: 1.5; }
 
-  /* ── SYMPTOM CHECKLIST ── */
-  .checklist { list-style: none; margin: 1rem 0; }
-  .checklist li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    margin-bottom: 0.4rem;
-    cursor: pointer;
-    transition: background 0.2s;
-    border: 1px solid transparent;
-  }
-  .checklist li:hover { background: rgba(46,134,171,0.06); border-color: var(--border); }
-  .checklist li.checked { background: rgba(76,175,80,0.08); border-color: rgba(76,175,80,0.3); }
-  .check-box {
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--border);
-    border-radius: 4px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-    margin-top: 2px;
-  }
-  .checked .check-box { background: var(--success); border-color: var(--success); color: white; }
-  .check-label { font-size: 0.9rem; line-height: 1.5; }
+/* ── ACCORDION ───────────────────────── */
+.accordion { margin: 1rem 0; }
+.acc-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.4rem; overflow: hidden; }
+.acc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+  cursor: pointer;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 0.9rem;
+  font-family: 'Segoe UI', sans-serif;
+  transition: background 0.2s;
+  user-select: none;
+}
+.acc-head:hover { background: rgba(46,134,171,0.05); }
+.acc-arrow { transition: transform 0.3s; font-style: normal; font-size: 0.75rem; }
+.acc-item.open .acc-arrow { transform: rotate(180deg); }
+.acc-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s; padding: 0 1.1rem; font-family: 'Segoe UI', sans-serif; }
+.acc-item.open .acc-body { max-height: 600px; padding: 0.85rem 1.1rem; }
 
-  /* ── CALLOUT BOX ── */
-  .callout {
-    border-radius: var(--radius);
-    padding: 1.25rem 1.5rem;
-    margin: 1.5rem 0;
-    border-left: 4px solid;
-  }
-  .callout.info { background: rgba(46,134,171,0.08); border-color: var(--primary); }
-  .callout.warning { background: rgba(241,143,1,0.08); border-color: var(--accent); }
-  .callout.danger { background: rgba(162,59,114,0.08); border-color: var(--secondary); }
-  .callout.success { background: rgba(76,175,80,0.08); border-color: var(--success); }
-  .callout strong { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
-  .callout.info strong { color: var(--primary); }
-  .callout.warning strong { color: var(--accent); }
-  .callout.danger strong { color: var(--secondary); }
-  .callout.success strong { color: var(--success); }
+/* ── MED TABLE ───────────────────────── */
+.med-search {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-family: 'Segoe UI', sans-serif;
+  margin-bottom: 0.75rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.med-search:focus { border-color: var(--primary); }
+.table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-family: 'Segoe UI', sans-serif; font-size: 0.83rem; }
+thead { background: var(--primary); color: white; }
+th { padding: 0.65rem 0.9rem; text-align: left; font-weight: 600; }
+td { padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+[data-dark="true"] tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.hidden-row { display: none !important; }
 
-  /* ── ACCORDION ── */
-  .accordion { margin: 1rem 0; }
-  .accordion-item { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 0.5rem; overflow: hidden; }
-  .accordion-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.25rem;
-    cursor: pointer;
-    background: var(--surface);
-    font-weight: 600;
-    font-size: 0.95rem;
-    transition: background 0.2s;
-  }
-  .accordion-header:hover { background: rgba(46,134,171,0.06); }
-  .accordion-arrow { transition: transform 0.3s; font-size: 0.8rem; }
-  .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
-  .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s; padding: 0 1.25rem; }
-  .accordion-item.open .accordion-body { max-height: 1000px; padding: 1rem 1.25rem; }
+/* ── QUIZ ────────────────────────────── */
+.quiz {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0;
+  font-family: 'Segoe UI', sans-serif;
+}
+.quiz h3 { color: var(--secondary); margin-bottom: 0.85rem; font-size: 0.95rem; }
+.quiz-q { font-weight: 600; margin-bottom: 0.85rem; font-size: 0.925rem; }
+.quiz-opts { display: flex; flex-direction: column; gap: 0.45rem; }
+.quiz-opt {
+  padding: 0.65rem 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+  background: var(--surface);
+}
+.quiz-opt:hover { border-color: var(--primary); background: rgba(46,134,171,0.06); }
+.quiz-opt.correct { border-color: var(--success); background: rgba(76,175,80,0.09); color: #2e7d32; font-weight: 600; }
+.quiz-opt.wrong { border-color: #ef5350; background: rgba(239,83,80,0.09); color: #c62828; }
+.quiz-opt.disabled { pointer-events: none; }
+.quiz-fb { margin-top: 0.85rem; padding: 0.65rem 0.9rem; border-radius: 7px; font-size: 0.875rem; display: none; }
+.quiz-fb.show { display: block; animation: fadeSlide 0.3s ease; }
+.quiz-fb.ok { background: rgba(76,175,80,0.1); color: #2e7d32; }
+.quiz-fb.fail { background: rgba(239,83,80,0.1); color: #c62828; }
 
-  /* ── MEDICATION TABLE ── */
-  .med-search {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: 0.9rem;
-    margin-bottom: 1rem;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .med-search:focus { border-color: var(--primary); }
-  .med-table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-  thead { background: var(--primary); color: white; }
-  th { padding: 0.75rem 1rem; text-align: left; font-weight: 600; }
-  td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); color: var(--text); }
-  tr:last-child td { border-bottom: none; }
-  tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
-  [data-dark="true"] tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
-  tr.hidden-row { display: none; }
+/* ── FACT BOX ────────────────────────── */
+.fact-box {
+  background: linear-gradient(135deg, #0D3349, #2E86AB);
+  color: white;
+  border-radius: 10px;
+  padding: 1.5rem 1.75rem;
+  margin: 1.25rem 0;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+}
+.fact-box::before {
+  content: '"';
+  position: absolute;
+  top: -15px; left: 12px;
+  font-size: 7rem;
+  opacity: 0.08;
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+.fact-box p { color: white; position: relative; z-index: 1; font-size: 0.975rem; margin: 0; }
+.fact-source { font-size: 0.72rem; opacity: 0.6; margin-top: 0.5rem; display: block; }
 
-  /* ── QUIZ ── */
-  .quiz {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    margin: 2rem 0;
-  }
-  .quiz h3 { color: var(--secondary); margin-bottom: 1rem; font-size: 1rem; }
-  .quiz-question { font-weight: 600; margin-bottom: 1rem; }
-  .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
-  .quiz-opt {
-    padding: 0.75rem 1rem;
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-size: 0.9rem;
-  }
-  .quiz-opt:hover { border-color: var(--primary); background: rgba(46,134,171,0.06); }
-  .quiz-opt.correct { border-color: var(--success); background: rgba(76,175,80,0.1); color: var(--success); font-weight: 600; }
-  .quiz-opt.wrong { border-color: #f44336; background: rgba(244,67,54,0.1); color: #f44336; }
-  .quiz-opt.disabled { pointer-events: none; }
-  .quiz-feedback { margin-top: 1rem; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; display: none; }
-  .quiz-feedback.show { display: block; animation: fadeIn 0.3s ease; }
-  .quiz-feedback.ok { background: rgba(76,175,80,0.1); color: var(--success); }
-  .quiz-feedback.fail { background: rgba(244,67,54,0.1); color: #f44336; }
+/* ── TIMELINE ────────────────────────── */
+.timeline { position: relative; padding-left: 1.75rem; margin: 1rem 0; }
+.timeline::before { content: ''; position: absolute; left: 0.4rem; top: 0; bottom: 0; width: 2px; background: var(--border); }
+.tl-item { position: relative; margin-bottom: 1.25rem; font-family: 'Segoe UI', sans-serif; }
+.tl-dot { position: absolute; left: -1.55rem; top: 5px; width: 11px; height: 11px; border-radius: 50%; background: var(--primary); border: 2px solid var(--bg); }
+.tl-item h4 { font-size: 0.9rem; margin-bottom: 0.25rem; color: var(--text); }
+.tl-item p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.55; margin: 0; }
 
-  /* ── FACT BOX ── */
-  .fact-box {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    color: white;
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    margin: 1.5rem 0;
-    position: relative;
-    overflow: hidden;
-  }
-  .fact-box::before {
-    content: '"';
-    position: absolute;
-    top: -10px; left: 10px;
-    font-size: 6rem;
-    opacity: 0.1;
-    font-family: Georgia, serif;
-    line-height: 1;
-  }
-  .fact-box p { position: relative; z-index: 1; font-size: 1.05rem; line-height: 1.7; }
-  .fact-box .fact-source { font-size: 0.75rem; opacity: 0.7; margin-top: 0.5rem; }
+/* ── TIPS GRID ───────────────────────── */
+.tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin: 1rem 0; }
+.tip-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 1.1rem; border-top: 3px solid var(--accent); font-family: 'Segoe UI', sans-serif; }
+.tip-card h4 { font-size: 0.85rem; color: var(--accent); margin-bottom: 0.4rem; }
+.tip-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin: 0; }
 
-  /* ── TIPS GRID ── */
-  .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-  .tip-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.25rem;
-    border-top: 3px solid var(--accent);
-  }
-  .tip-card h4 { font-size: 0.9rem; color: var(--accent); margin-bottom: 0.5rem; }
-  .tip-card p { font-size: 0.825rem; color: var(--text-muted); line-height: 1.5; }
+/* ── TWO COL ──────────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 1rem 0; }
+@media(max-width:580px) { .two-col { grid-template-columns: 1fr; } }
 
-  /* ── TIMELINE ── */
-  .timeline { position: relative; padding-left: 2rem; margin: 1.5rem 0; }
-  .timeline::before {
-    content: '';
-    position: absolute;
-    left: 0.5rem; top: 0; bottom: 0;
-    width: 2px;
-    background: var(--border);
-  }
-  .timeline-item { position: relative; margin-bottom: 1.5rem; }
-  .timeline-dot {
-    position: absolute;
-    left: -1.75rem;
-    top: 0.3rem;
-    width: 12px; height: 12px;
-    border-radius: 50%;
-    background: var(--primary);
-    border: 2px solid var(--bg);
-  }
-  .timeline-item h4 { font-size: 0.95rem; margin-bottom: 0.3rem; }
-  .timeline-item p { font-size: 0.875rem; color: var(--text-muted); }
+/* ── SCORE ───────────────────────────── */
+.score-wrap { text-align: center; padding: 1.5rem; }
+.score-big { font-size: 3.5rem; font-weight: 800; color: var(--primary); font-family: 'Segoe UI', sans-serif; line-height: 1; }
+.score-msg { font-family: 'Segoe UI', sans-serif; color: var(--text-muted); margin-top: 0.5rem; font-size: 0.9rem; }
 
-  /* ── SCORE CARD ── */
-  .score-summary {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    text-align: center;
-    display: none;
-    margin-top: 1rem;
-  }
-  .score-summary.show { display: block; animation: fadeIn 0.5s ease; }
-  .score-big { font-size: 3rem; font-weight: 800; color: var(--primary); }
+/* ── FINAL CTA ───────────────────────── */
+.final-cta {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 10px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  color: white;
+  margin-top: 1.5rem;
+  font-family: 'Segoe UI', sans-serif;
+}
+.final-cta h2 { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.final-cta p { opacity: 0.85; margin-bottom: 1rem; font-size: 0.9rem; }
+.final-cta a { color: #F18F01; font-weight: 700; }
 
-  /* ── SECTION DIVIDER ── */
-  .divider { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
+/* ── BOTTOM NAV ──────────────────────── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--bottom-h);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  z-index: 200;
+  gap: 1rem;
+}
+.btn-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.3rem;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: 'Segoe UI', sans-serif;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-nav:hover { background: #1f6b8e; transform: translateY(-1px); }
+.btn-nav:disabled { background: var(--border); color: var(--text-muted); cursor: default; transform: none; }
+.page-indicator {
+  text-align: center;
+  flex: 1;
+}
+.page-label {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: block;
+}
+.page-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 5px;
+  flex-wrap: wrap;
+  max-width: 220px;
+  margin: 4px auto 0;
+}
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.3s, transform 0.3s;
+  cursor: pointer;
+}
+.dot.active { background: var(--primary); transform: scale(1.3); }
+.dot.visited { background: rgba(46,134,171,0.4); }
 
-  /* ── FINAL CTA ── */
-  .final-cta {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    border-radius: var(--radius);
-    padding: 3rem 2rem;
-    text-align: center;
-    color: white;
-    margin-top: 3rem;
-  }
-  .final-cta h2 { font-size: 1.8rem; margin-bottom: 1rem; }
-  .final-cta p { opacity: 0.85; margin-bottom: 1.5rem; }
-  .final-cta a { color: var(--accent); font-weight: 700; }
+/* ── ANIMATIONS ──────────────────────── */
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* ── MOBILE TOGGLE ── */
-  #sidebar-toggle { display: none; }
+/* ── SCROLLBAR ───────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-  /* ── ANIMATIONS ── */
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+/* ── RESPONSIVE ──────────────────────── */
+@media (max-width: 640px) {
+  .page-card { padding: 1.5rem 1.25rem 2rem; }
+  .btn-nav span { display: none; }
+  .btn-nav { padding: 0.55rem 1rem; }
+  .card-grid { grid-template-columns: 1fr; }
+  .tips-grid { grid-template-columns: 1fr 1fr; }
+}
 
-  /* ── SCROLLBAR ── */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+/* ── SWIPE HINT ──────────────────────── */
+.swipe-hint {
+  position: fixed;
+  bottom: calc(var(--bottom-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.6);
+  color: white;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 50px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  z-index: 300;
+  white-space: nowrap;
+}
+.swipe-hint.show { opacity: 1; }
 
-  /* ── RESPONSIVE ── */
-  @media (max-width: 768px) {
-    :root { --sidebar-w: 0px; }
-    .sidebar { width: 280px; transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
-    .main-content { margin-left: 0; padding: 5rem 1rem 3rem; }
-    #sidebar-toggle { display: block; }
-    .card-grid { grid-template-columns: 1fr; }
-    .tips-grid { grid-template-columns: 1fr; }
-    .cover h1 { font-size: 1.8rem; }
-  }
-
-  /* reading progress indicator */
-  .chapter-done-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    background: rgba(76,175,80,0.15);
-    color: var(--success);
-    border-radius: 50px;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    margin-left: auto;
-  }
-
-  .badge {
-    display: inline-block;
-    background: var(--primary);
-    color: white;
-    border-radius: 50px;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.7rem;
-    font-weight: 600;
-    vertical-align: middle;
-    margin-left: 0.4rem;
-  }
-
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1rem 0; }
-  @media(max-width:600px){ .two-col { grid-template-columns: 1fr; } }
+h3 { font-size: 1rem; margin-bottom: 0.75rem; color: var(--text); }
+ul { padding-left: 1.4rem; line-height: 2; font-family: 'Segoe UI', sans-serif; font-size: 0.9rem; }
+li { margin-bottom: 0.1rem; }
 </style>
 </head>
 <body>
 
-<!-- Reading progress bar -->
-<div id="progress-bar"></div>
-
-<!-- Top navigation -->
+<!-- TOP NAV -->
 <nav class="top-nav">
-  <div style="display:flex; align-items:center; gap:0.75rem">
-    <button class="btn-icon" id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+  <div style="display:flex;align-items:center;gap:0.6rem">
+    <button class="btn-icon" id="chapters-btn" onclick="togglePanel()">☰ <span style="font-family:'Segoe UI',sans-serif;font-size:0.82rem">Capítulos</span></button>
     <span class="nav-brand">📖 Guía TDAH</span>
   </div>
   <div class="nav-controls">
     <button class="btn-icon" onclick="changeFontSize(-1)">A−</button>
-    <span id="font-size-display">16px</span>
+    <span id="font-size-display">16</span>
     <button class="btn-icon" onclick="changeFontSize(1)">A+</button>
     <button class="btn-icon" onclick="toggleDark()" id="dark-btn">🌙</button>
   </div>
 </nav>
 
-<!-- Sidebar -->
-<aside class="sidebar" id="sidebar">
-  <h3>Contenido</h3>
-  <button class="toc-item" onclick="scrollTo('cover')"><span class="toc-num">00</span> Portada</button>
-  <button class="toc-item" onclick="scrollTo('ch1')"><span class="toc-num">01</span> ¿Qué es el TDAH?</button>
-  <button class="toc-item" onclick="scrollTo('ch2')"><span class="toc-num">02</span> Síntomas</button>
-  <button class="toc-item" onclick="scrollTo('ch3')"><span class="toc-num">03</span> Causas</button>
-  <button class="toc-item" onclick="scrollTo('ch4')"><span class="toc-num">04</span> Diagnóstico</button>
-  <button class="toc-item" onclick="scrollTo('ch5')"><span class="toc-num">05</span> Tratamiento</button>
-  <button class="toc-item" onclick="scrollTo('ch6')"><span class="toc-num">06</span> Afecciones relacionadas</button>
-  <button class="toc-item" onclick="scrollTo('ch7')"><span class="toc-num">07</span> TDAH en la escuela</button>
-  <button class="toc-item" onclick="scrollTo('ch8')"><span class="toc-num">08</span> Adolescentes</button>
-  <button class="toc-item" onclick="scrollTo('ch9')"><span class="toc-num">09</span> Adultos con TDAH</button>
-  <button class="toc-item" onclick="scrollTo('ch10')"><span class="toc-num">10</span> Investigación actual</button>
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="togglePanel()"></div>
 
-  <div class="toc-progress" style="margin-top:1.5rem">
-    <div class="toc-progress-fill" id="toc-progress"></div>
-  </div>
-  <div class="reading-stats" id="reading-stats">Progreso: 0%</div>
+<!-- CHAPTERS PANEL -->
+<aside class="chapters-panel" id="chapters-panel">
+  <h3>Capítulos</h3>
+  <button class="ch-item" onclick="goToPage(0)"><span class="ch-num">00</span> Portada</button>
+  <button class="ch-item" onclick="goToPage(1)"><span class="ch-num">01</span> ¿Qué es el TDAH?</button>
+  <button class="ch-item" onclick="goToPage(2)"><span class="ch-num">02</span> Síntomas</button>
+  <button class="ch-item" onclick="goToPage(3)"><span class="ch-num">03</span> Causas</button>
+  <button class="ch-item" onclick="goToPage(4)"><span class="ch-num">04</span> Diagnóstico</button>
+  <button class="ch-item" onclick="goToPage(5)"><span class="ch-num">05</span> Tratamiento</button>
+  <button class="ch-item" onclick="goToPage(6)"><span class="ch-num">06</span> Afecciones relacionadas</button>
+  <button class="ch-item" onclick="goToPage(7)"><span class="ch-num">07</span> TDAH en la escuela</button>
+  <button class="ch-item" onclick="goToPage(8)"><span class="ch-num">08</span> Adolescentes</button>
+  <button class="ch-item" onclick="goToPage(9)"><span class="ch-num">09</span> Adultos con TDAH</button>
+  <button class="ch-item" onclick="goToPage(10)"><span class="ch-num">10</span> Investigación actual</button>
+  <div class="ch-progress-bar"><div class="ch-progress-fill" id="ch-progress"></div></div>
+  <div class="ch-stats" id="ch-stats">Progreso: 0%</div>
 </aside>
 
-<!-- Main content -->
-<main class="main-content" id="main">
+<!-- BOOK VIEWPORT -->
+<div class="book-viewport">
 
-  <!-- COVER -->
-  <section class="cover" id="cover">
-    <div class="cover-badge">Guía Interactiva — NIMH</div>
-    <h1>Trastorno de Déficit de Atención e <span>Hiperactividad</span></h1>
-    <p>Todo lo que necesitas saber sobre el TDAH: síntomas, causas, diagnóstico y tratamiento</p>
-    <div class="cover-stats">
-      <div class="cover-stat"><div class="num">10</div><div class="label">Capítulos</div></div>
-      <div class="cover-stat"><div class="num">~20</div><div class="label">min de lectura</div></div>
-      <div class="cover-stat"><div class="num">3</div><div class="label">Tipos de TDAH</div></div>
-      <div class="cover-stat"><div class="num">5+</div><div class="label">Quizzes</div></div>
-    </div>
-    <button class="btn-start" onclick="scrollTo('ch1')">Comenzar a leer →</button>
-  </section>
-
-  <!-- CHAPTER 1 -->
-  <section class="chapter" id="ch1" data-chapter="1">
-    <div class="chapter-header">
-      <div class="chapter-num">01</div>
-      <h2>¿Qué es el TDAH?</h2>
-    </div>
-
-    <p>El <strong>Trastorno de Déficit de Atención e Hiperactividad (TDAH)</strong> es uno de los trastornos más comunes en la niñez. Sus síntomas incluyen dificultad para concentrarse y prestar atención, dificultad para controlar la conducta e hiperactividad.</p>
-
-    <div class="callout info">
-      <strong>Dato clave</strong>
-      El TDAH puede continuar hasta la adolescencia y la edad adulta. Con tratamiento adecuado, la mayoría de las personas pueden tener éxito en la escuela y vivir vidas productivas.
-    </div>
-
-    <h3 style="margin-bottom:1rem; color:var(--secondary)">Los 3 tipos de TDAH</h3>
-    <p style="margin-bottom:1rem; font-size:0.9rem; color:var(--text-muted)">Haz clic en cada tipo para conocer sus características:</p>
-
-    <div class="type-tabs">
-      <button class="type-tab active" onclick="showType('hiper')">⚡ Hiperactivo-Impulsivo</button>
-      <button class="type-tab" onclick="showType('inatento')">🌫️ Predominantemente Inatento</button>
-      <button class="type-tab" onclick="showType('combinado')">🔄 Combinado</button>
-    </div>
-
-    <div id="type-hiper" class="type-content active">
-      <div class="card highlight">
-        <div class="card-icon">⚡</div>
-        <h3>Predominantemente Hiperactivo-Impulsivo</h3>
-        <p>La mayoría de los síntomas (6 o más) se encuentran en la categoría de <strong>hiperactividad-impulsividad</strong>. Se presentan menos de 6 síntomas de inatención, aunque pueden estar presentes en cierto grado.</p>
-        <br><p>Este tipo es más visible y suele notarse fácilmente tanto en casa como en la escuela.</p>
+  <!-- PAGE 0: COVER -->
+  <div class="page cover-page active" id="page-0">
+    <div class="page-card">
+      <div class="cover-badge">Guía Interactiva · NIMH · Instituto Nacional de Salud Mental</div>
+      <h1>Trastorno de Déficit de Atención e <span>Hiperactividad</span></h1>
+      <p>Todo lo que necesitas saber sobre el TDAH: síntomas, causas, diagnóstico y tratamiento basado en evidencia científica.</p>
+      <div class="cover-stats">
+        <div class="cover-stat"><div class="num">10</div><div class="lbl">Capítulos</div></div>
+        <div class="cover-stat"><div class="num">~20</div><div class="lbl">min lectura</div></div>
+        <div class="cover-stat"><div class="num">3</div><div class="lbl">Tipos TDAH</div></div>
+        <div class="cover-stat"><div class="num">5</div><div class="lbl">Quizzes</div></div>
       </div>
+      <button class="btn-start" onclick="goToPage(1)">Comenzar a leer →</button>
     </div>
-    <div id="type-inatento" class="type-content">
-      <div class="card highlight">
-        <div class="card-icon">🌫️</div>
-        <h3>Predominantemente Inatento</h3>
-        <p>La mayoría de los síntomas se encuentran en la categoría de la <strong>inatención</strong>. Los niños suelen estar tranquilos, pero no están prestando atención. Frecuentemente este tipo <em>pasa desapercibido</em> para padres y maestros.</p>
-        <br><p>Se presentan menos de 6 síntomas de hiperactividad-impulsividad, aunque pueden estar presentes en cierto grado.</p>
+  </div>
+
+  <!-- PAGE 1: QUÉ ES EL TDAH -->
+  <div class="page" id="page-1">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 01</span>
+        <h2>¿Qué es el trastorno de déficit de atención e hiperactividad?</h2>
       </div>
-    </div>
-    <div id="type-combinado" class="type-content">
-      <div class="card highlight">
-        <div class="card-icon">🔄</div>
-        <h3>Combinación Hiperactivo-Impulsivo e Inatento</h3>
-        <p>Están presentes 6 o más síntomas de <strong>inatención</strong> y 6 o más síntomas de <strong>hiperactividad-impulsividad</strong>.</p>
-        <br><p>Este es el tipo más común en niños. La mayoría de quienes tienen TDAH presentan esta combinación.</p>
+      <p>El <strong>TDAH</strong> es uno de los trastornos más comunes en la niñez. Sus síntomas incluyen dificultad para concentrarse, dificultad para controlar la conducta e hiperactividad. Puede continuar hasta la adolescencia y la edad adulta.</p>
+      <div class="callout info">
+        <strong>Dato clave</strong>
+        Con tratamiento adecuado, la mayoría de las personas con TDAH pueden tener éxito en la escuela y vivir vidas productivas.
       </div>
-    </div>
-
-    <!-- QUIZ 1 -->
-    <div class="quiz">
-      <h3>🧠 Quiz rápido — Capítulo 1</h3>
-      <p class="quiz-question">¿Cuál es el tipo de TDAH más común en los niños?</p>
-      <div class="quiz-options" id="q1-opts">
-        <div class="quiz-opt" onclick="answerQuiz(this,'q1','wrong')">Predominantemente Hiperactivo-Impulsivo</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q1','wrong')">Predominantemente Inatento</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q1','correct')">Combinación Hiperactivo-Impulsivo e Inatento</div>
+      <h3>Los 3 tipos de TDAH — haz clic para explorar</h3>
+      <div class="type-tabs">
+        <button class="type-tab active" onclick="showType('hiper', this)">⚡ Hiperactivo-Impulsivo</button>
+        <button class="type-tab" onclick="showType('inatento', this)">🌫️ Inatento</button>
+        <button class="type-tab" onclick="showType('combinado', this)">🔄 Combinado</button>
       </div>
-      <div class="quiz-feedback" id="q1-fb"></div>
-    </div>
-  </section>
-
-  <!-- CHAPTER 2 -->
-  <section class="chapter" id="ch2" data-chapter="2">
-    <div class="chapter-header">
-      <div class="chapter-num">02</div>
-      <h2>¿Cuáles son los síntomas del TDAH?</h2>
-    </div>
-
-    <p>La <strong>inatención</strong>, la <strong>hiperactividad</strong> y la <strong>impulsividad</strong> son los comportamientos clave del TDAH. Para recibir un diagnóstico, un niño debe presentar síntomas durante <strong>6 meses o más</strong>, en un grado mayor que otros niños de su misma edad.</p>
-
-    <p style="margin-bottom:1rem; color:var(--text-muted); font-size:0.9rem">Marca los síntomas que reconoces. ¡Es solo informativo!</p>
-
-    <div class="two-col">
-      <div>
-        <div class="callout info" style="margin-bottom:0.75rem"><strong>Síntomas de Inatención</strong></div>
-        <ul class="checklist" id="checklist-inatention">
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Se distrae fácilmente y cambia de actividad con frecuencia</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Dificultad para concentrarse en una sola tarea</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Se aburre con una tarea después de pocos minutos</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Pierde cosas necesarias para tareas o actividades</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Parece no escuchar cuando se le habla</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Dificultad para seguir instrucciones</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Sueña despierto y se confunde con facilidad</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Dificultad para procesar información rápidamente</span></li>
-        </ul>
-      </div>
-      <div>
-        <div class="callout warning" style="margin-bottom:0.75rem"><strong>Síntomas de Hiperactividad</strong></div>
-        <ul class="checklist" id="checklist-hiper">
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Inquieto y en movimiento constante</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Habla sin parar</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Toca todo lo que está a la vista</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Problemas para estar quieto durante las comidas</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Dificultad para actividades que requieran tranquilidad</span></li>
-        </ul>
-        <div class="callout danger" style="margin-top:1rem; margin-bottom:0.75rem"><strong>Síntomas de Impulsividad</strong></div>
-        <ul class="checklist">
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Muy impaciente</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Hace comentarios sin pensar en las consecuencias</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Interrumpe conversaciones frecuentemente</span></li>
-          <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Dificultad para esperar su turno</span></li>
-        </ul>
-      </div>
-    </div>
-
-    <div id="checklist-result" class="callout success" style="display:none"></div>
-
-    <div class="callout warning">
-      <strong>Importante recordar</strong>
-      ¡Los síntomas por sí solos no indican TDAH! Solo un profesional de salud mental con licencia puede hacer un diagnóstico. Muchos de estos comportamientos son normales en cierto grado.
-    </div>
-  </section>
-
-  <!-- CHAPTER 3 -->
-  <section class="chapter" id="ch3" data-chapter="3">
-    <div class="chapter-header">
-      <div class="chapter-num">03</div>
-      <h2>¿Cuáles son las causas del TDAH?</h2>
-    </div>
-
-    <p>Los científicos no están completamente seguros de cuáles son las causas del TDAH. Sin embargo, la evidencia apunta a que es el resultado de una <strong>combinación de factores</strong>.</p>
-
-    <div class="accordion" id="causas-accordion">
-      <div class="accordion-item open">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          🧬 Los Genes (Factor Hereditario)
-          <span class="accordion-arrow">▼</span>
-        </div>
-        <div class="accordion-body">
-          <p>Los genes son los "planos" de nuestro organismo. Estudios internacionales de gemelos demuestran que el TDAH frecuentemente <strong>se transmite en familias</strong>. Los investigadores buscan genes que podrían hacer que las personas sean más vulnerables al trastorno.</p>
-          <div class="fact-box" style="margin-top:1rem">
-            <p>Los niños con TDAH que tienen una versión particular de cierto gen, presentan un tejido cerebral más delgado en las áreas asociadas con la atención. Sin embargo, esta diferencia no es permanente — a medida que crecen, el cerebro alcanza un grosor normal.</p>
-            <div class="fact-source">— Investigación del NIMH</div>
-          </div>
+      <div id="type-hiper" class="type-content active">
+        <div class="card highlight">
+          <div class="card-icon">⚡</div>
+          <h3>Predominantemente Hiperactivo-Impulsivo</h3>
+          <p>6 o más síntomas de hiperactividad-impulsividad, menos de 6 de inatención. Este tipo es más visible y fácil de detectar tanto en casa como en la escuela.</p>
         </div>
       </div>
-      <div class="accordion-item">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          🌿 Factores Ambientales
-          <span class="accordion-arrow">▼</span>
+      <div id="type-inatento" class="type-content">
+        <div class="card highlight">
+          <div class="card-icon">🌫️</div>
+          <h3>Predominantemente Inatento</h3>
+          <p>La mayoría de los síntomas son de inatención. El niño parece tranquilo, pero no está prestando atención. <em>Frecuentemente pasa desapercibido</em> para padres y maestros.</p>
         </div>
-        <div class="accordion-body">
-          <p>Los estudios sugieren vínculos potenciales con:</p>
-          <ul style="margin:0.75rem 0; padding-left:1.5rem; line-height:2">
-            <li><strong>Tabaco y alcohol</strong> durante el embarazo</li>
-            <li><strong>Exposición al plomo</strong> (en cañerías o pintura de edificios viejos) en niños preescolares</li>
+      </div>
+      <div id="type-combinado" class="type-content">
+        <div class="card highlight">
+          <div class="card-icon">🔄</div>
+          <h3>Combinación Hiperactivo-Impulsivo e Inatento</h3>
+          <p>6+ síntomas de inatención Y 6+ síntomas de hiperactividad-impulsividad. <strong>Es el tipo más común</strong> en niños.</p>
+        </div>
+      </div>
+      <div class="quiz">
+        <h3>🧠 Quiz — Capítulo 1</h3>
+        <p class="quiz-q">¿Cuál es el tipo de TDAH más común en los niños?</p>
+        <div class="quiz-opts" id="q1-opts">
+          <div class="quiz-opt" onclick="answerQuiz(this,'q1','wrong')">Predominantemente Hiperactivo-Impulsivo</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q1','wrong')">Predominantemente Inatento</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q1','correct')">Combinación Hiperactivo-Impulsivo e Inatento</div>
+        </div>
+        <div class="quiz-fb" id="q1-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: SÍNTOMAS -->
+  <div class="page" id="page-2">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 02</span>
+        <h2>¿Cuáles son los síntomas del TDAH?</h2>
+      </div>
+      <p>La <strong>inatención</strong>, la <strong>hiperactividad</strong> y la <strong>impulsividad</strong> son los comportamientos clave. Para un diagnóstico, los síntomas deben presentarse durante <strong>6 meses o más</strong> y en un grado mayor que en otros niños de la misma edad.</p>
+      <p style="font-family:'Segoe UI',sans-serif; font-size:0.85rem; color:var(--text-muted)">Marca los que reconoces — es solo informativo.</p>
+      <div class="two-col">
+        <div>
+          <div class="callout info" style="margin-bottom:0.6rem"><strong>Inatención</strong></div>
+          <ul class="checklist">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Se distrae fácilmente</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Dificultad para concentrarse en una tarea</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Se aburre rápidamente</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Pierde objetos necesarios</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Parece no escuchar</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Dificultad para seguir instrucciones</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Sueña despierto con frecuencia</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="callout warning" style="margin-bottom:0.6rem"><strong>Hiperactividad</strong></div>
+          <ul class="checklist">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Movimiento constante</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Habla sin parar</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Toca todo lo que está a la vista</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Problemas para estar quieto</span></li>
+          </ul>
+          <div class="callout danger" style="margin-top:0.75rem; margin-bottom:0.6rem"><strong>Impulsividad</strong></div>
+          <ul class="checklist">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Muy impaciente</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Actúa sin pensar en consecuencias</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-label">Interrumpe frecuentemente</span></li>
           </ul>
         </div>
       </div>
-      <div class="accordion-item">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          🧠 Lesiones Cerebrales
-          <span class="accordion-arrow">▼</span>
-        </div>
-        <div class="accordion-body">
-          <p>Los niños que han sufrido una lesión cerebral pueden mostrar algunas conductas similares a las del TDAH. Sin embargo, <strong>solo un pequeño porcentaje</strong> de niños con TDAH han sufrido una lesión cerebral traumática.</p>
-        </div>
+      <div id="checklist-result" class="callout success" style="display:none"></div>
+      <div class="callout warning">
+        <strong>Importante</strong>
+        Estos síntomas por sí solos no confirman un diagnóstico. Solo un profesional con licencia puede determinarlo.
       </div>
-      <div class="accordion-item">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          🍬 El Azúcar — ¿Mito o Realidad?
-          <span class="accordion-arrow">▼</span>
-        </div>
-        <div class="accordion-body">
-          <div class="callout success">
-            <strong>La ciencia dice...</strong>
-            La idea de que el azúcar refinada causa el TDAH o empeora sus síntomas es un <strong>mito</strong>. La investigación descarta esta teoría: los estudios no encontraron diferencias en conducta o aprendizaje entre niños que consumieron azúcar y los que recibieron sustitutos.
+    </div>
+  </div>
+
+  <!-- PAGE 3: CAUSAS -->
+  <div class="page" id="page-3">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 03</span>
+        <h2>¿Cuáles son las causas del TDAH?</h2>
+      </div>
+      <p>El TDAH es probablemente el resultado de una <strong>combinación de factores</strong>. Los científicos aún investigan las causas exactas.</p>
+      <div class="accordion">
+        <div class="acc-item open">
+          <div class="acc-head" onclick="toggleAcc(this)">🧬 Los Genes — Factor Hereditario <span class="acc-arrow">▼</span></div>
+          <div class="acc-body">
+            <p>Estudios de gemelos demuestran que el TDAH frecuentemente se transmite en familias. Los niños con cierta variante genética muestran tejido cerebral más delgado en áreas relacionadas con la atención — aunque esto mejora con el tiempo al crecer.</p>
           </div>
-          <p>En un experimento interesante, madres que <em>creían</em> que sus hijos habían recibido azúcar (cuando en realidad recibieron aspartamo) describieron a sus hijos como más hiperactivos. ¡Las expectativas influyen en la percepción!</p>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">🌿 Factores Ambientales <span class="acc-arrow">▼</span></div>
+          <div class="acc-body">
+            <p>Vínculos potenciales con: <strong>tabaco y alcohol durante el embarazo</strong>, y exposición a <strong>altos niveles de plomo</strong> en niños pequeños (cañerías o pintura en edificios viejos).</p>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">🧠 Lesiones Cerebrales <span class="acc-arrow">▼</span></div>
+          <div class="acc-body">
+            <p>Pueden mostrar conductas similares al TDAH, pero solo un <strong>pequeño porcentaje</strong> de niños con TDAH han sufrido una lesión cerebral traumática.</p>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">🍬 ¿El azúcar causa TDAH? <span class="acc-arrow">▼</span></div>
+          <div class="acc-body">
+            <div class="callout success"><strong>Mito desmentido</strong> La investigación descarta que el azúcar cause o empeore el TDAH. En estudios controlados, los niños que consumieron azúcar no mostraron diferencias en conducta respecto a quienes consumieron sustitutos.</div>
+            <p style="font-family:'Segoe UI',sans-serif; font-size:0.875rem; margin:0.5rem 0 0">Dato curioso: las madres que <em>creían</em> que su hijo había tomado azúcar (aunque en realidad tomó aspartamo) describieron a sus hijos como más hiperactivos. ¡Las expectativas afectan la percepción!</p>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">🎨 Aditivos Alimentarios <span class="acc-arrow">▼</span></div>
+          <div class="acc-body">
+            <p>Una investigación británica sugiere un posible vínculo entre <strong>colorantes artificiales o conservantes</strong> y mayor actividad. Se sigue investigando para confirmar estos hallazgos.</p>
+          </div>
         </div>
       </div>
-      <div class="accordion-item">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          🎨 Aditivos Alimentarios
-          <span class="accordion-arrow">▼</span>
+      <div class="quiz">
+        <h3>🧠 Quiz — Capítulo 3</h3>
+        <p class="quiz-q">¿El azúcar es una causa comprobada del TDAH?</p>
+        <div class="quiz-opts" id="q2-opts">
+          <div class="quiz-opt" onclick="answerQuiz(this,'q2','wrong')">Sí, el azúcar claramente provoca hiperactividad</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q2','correct')">No, la ciencia descarta esta teoría</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q2','wrong')">Solo en cantidades excesivas</div>
         </div>
-        <div class="accordion-body">
-          <p>Una investigación británica indica que puede existir un vínculo entre ciertos <strong>colorantes artificiales o conservantes</strong> y un aumento en la actividad. Se continúan realizando investigaciones para confirmar estos hallazgos.</p>
-        </div>
+        <div class="quiz-fb" id="q2-fb"></div>
       </div>
     </div>
+  </div>
 
-    <!-- Quiz 2 -->
-    <div class="quiz">
-      <h3>🧠 Quiz — Capítulo 3</h3>
-      <p class="quiz-question">¿El azúcar es una causa comprobada del TDAH?</p>
-      <div class="quiz-options" id="q2-opts">
-        <div class="quiz-opt" onclick="answerQuiz(this,'q2','wrong')">Sí, el azúcar claramente causa hiperactividad</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q2','correct')">No, la investigación científica descarta esta teoría</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q2','wrong')">Solo si se consume en exceso</div>
+  <!-- PAGE 4: DIAGNÓSTICO -->
+  <div class="page" id="page-4">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 04</span>
+        <h2>¿Cómo se diagnostica el TDAH?</h2>
       </div>
-      <div class="quiz-feedback" id="q2-fb"></div>
-    </div>
-  </section>
-
-  <!-- CHAPTER 4 -->
-  <section class="chapter" id="ch4" data-chapter="4">
-    <div class="chapter-header">
-      <div class="chapter-num">04</div>
-      <h2>¿Cómo se diagnostica el TDAH?</h2>
-    </div>
-
-    <p><strong>No existe una sola prueba</strong> que pueda diagnosticar el TDAH. Un profesional de salud con licencia necesita reunir información sobre el niño, su conducta y su entorno. Los síntomas generalmente aparecen entre los <strong>3 y 6 años</strong> de edad.</p>
-
-    <div class="callout info">
-      <strong>¿Quién puede diagnosticarlo?</strong>
-      Pediatras, psiquiatras, psicólogos clínicos, enfermeras practicantes y enfermeras especialistas en psiquiatría (según cada estado o país).
-    </div>
-
-    <h3 style="margin: 1.5rem 0 1rem; font-size: 1rem;">El proceso de diagnóstico — paso a paso</h3>
-    <div class="timeline">
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <h4>1. Consulta con el pediatra</h4>
-        <p>El primer paso es hablar con el médico del niño, quien puede hacer una evaluación inicial o derivar a un especialista.</p>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <h4>2. Descartar otras causas</h4>
-        <p>Se descartan: convulsiones, problemas de audición/visión, infecciones del oído, problemas de aprendizaje, ansiedad, depresión o cambios familiares significativos.</p>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <h4>3. Recolección de información</h4>
-        <p>Se revisan registros escolares y médicos, se entrevista a padres, maestros, entrenadores y otros adultos cercanos al niño.</p>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <h4>4. Evaluación del comportamiento</h4>
-        <p>El especialista evalúa: ¿las conductas son excesivas y de largo plazo? ¿Ocurren en diferentes ámbitos? ¿Son más frecuentes que en otros niños?</p>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <h4>5. Diagnóstico final</h4>
-        <p>Si el niño cumple con los criterios establecidos, se le diagnostica el trastorno y se desarrolla un plan de tratamiento.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- CHAPTER 5 -->
-  <section class="chapter" id="ch5" data-chapter="5">
-    <div class="chapter-header">
-      <div class="chapter-num">05</div>
-      <h2>¿Cómo se trata el TDAH?</h2>
-    </div>
-
-    <p>Los tratamientos disponibles se centran en <strong>reducir los síntomas</strong> y mejorar el funcionamiento. Incluyen medicamentos, psicoterapia, educación o una combinación.</p>
-
-    <div class="card-grid">
-      <div class="card">
-        <div class="card-icon">💊</div>
-        <h3>Medicamentos</h3>
-        <p>Los estimulantes son los más comunes. Tienen un efecto calmante en personas con TDAH y mejoran la concentración y la coordinación.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🧘</div>
-        <h3>Psicoterapia</h3>
-        <p>La terapia conductual ayuda a cambiar comportamientos, desarrollar habilidades sociales y mejorar la relación familiar.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">📚</div>
-        <h3>Educación y capacitación</h3>
-        <p>Aprender estrategias de organización, técnicas de estudio y manejo del tiempo.</p>
-      </div>
-    </div>
-
-    <h3 style="margin: 1.5rem 0 0.75rem; font-size: 1.05rem;">Medicamentos aprobados por la FDA</h3>
-    <input type="text" class="med-search" id="med-search" placeholder="Buscar medicamento..." oninput="filterMeds()">
-
-    <div class="med-table-wrap">
-      <table id="med-table">
-        <thead>
-          <tr>
-            <th>Nombre de marca</th>
-            <th>Componente genérico</th>
-            <th>Edad aprobada</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Adderall</td><td>Anfetamina</td><td>3+ años</td></tr>
-          <tr><td>Adderall XR</td><td>Anfetamina (liberación prolongada)</td><td>6+ años</td></tr>
-          <tr><td>Concerta</td><td>Metilfenidato (acción prolongada)</td><td>6+ años</td></tr>
-          <tr><td>Daytrana</td><td>Parche de metilfenidato</td><td>6+ años</td></tr>
-          <tr><td>Dexedrine</td><td>Dextroanfetamina</td><td>3+ años</td></tr>
-          <tr><td>Dextrostat</td><td>Dextroanfetamina</td><td>3+ años</td></tr>
-          <tr><td>Focalin</td><td>Dextroanfetamina</td><td>6+ años</td></tr>
-          <tr><td>Focalin XR</td><td>Dextroanfetamina (liberación prolongada)</td><td>6+ años</td></tr>
-          <tr><td>Metadate ER</td><td>Metilfenidato (liberación prolongada)</td><td>6+ años</td></tr>
-          <tr><td>Metadate CD</td><td>Metilfenidato (liberación prolongada)</td><td>6+ años</td></tr>
-          <tr><td>Methylin</td><td>Metilfenidato (solución oral / tabletas)</td><td>6+ años</td></tr>
-          <tr><td>Ritalin</td><td>Metilfenidato</td><td>6+ años</td></tr>
-          <tr><td>Ritalin SR</td><td>Metilfenidato (liberación prolongada)</td><td>6+ años</td></tr>
-          <tr><td>Ritalin LA</td><td>Metilfenidato (acción prolongada)</td><td>6+ años</td></tr>
-          <tr><td>Strattera</td><td>Atomoxetina (no estimulante)</td><td>6+ años</td></tr>
-          <tr><td>Vyvanse</td><td>Dimesilato de lisdexanfetamina</td><td>6+ años</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="callout danger" style="margin-top:1rem">
-      <strong>Advertencia sobre Strattera (Atomoxetina)</strong>
-      Los niños y adolescentes que toman atomoxetina son más propensos a tener pensamientos suicidas. Vigile su conducta cuidadosamente y consulte al médico ante cualquier cambio.
-    </div>
-
-    <h3 style="margin: 2rem 0 1rem; font-size: 1.05rem;">Psicoterapia — lo que puedes hacer en casa</h3>
-    <div class="tips-grid">
-      <div class="tip-card">
-        <h4>🕐 Horario fijo</h4>
-        <p>Mantén la misma rutina todos los días. Incluye tareas, juegos y actividades en lugares cerrados.</p>
-      </div>
-      <div class="tip-card">
-        <h4>📦 Organización</h4>
-        <p>Un lugar para todo. Mochilas, ropa y juguetes siempre en el mismo sitio.</p>
-      </div>
-      <div class="tip-card">
-        <h4>📋 Cuadernos</h4>
-        <p>Usa organizadores para material escolar. Anota tareas y libros necesarios cada día.</p>
-      </div>
-      <div class="tip-card">
-        <h4>✅ Reglas claras</h4>
-        <p>Los niños con TDAH necesitan reglas consistentes que puedan entender y seguir.</p>
-      </div>
-      <div class="tip-card">
-        <h4>🎉 Elogios</h4>
-        <p>Los niños con TDAH esperan ser criticados. Observa y elogia las conductas positivas.</p>
-      </div>
-      <div class="tip-card">
-        <h4>🧩 Divide tareas</h4>
-        <p>Divide tareas grandes en pasos pequeños y manejables. Celebra cada logro.</p>
-      </div>
-    </div>
-
-    <!-- Quiz 3 -->
-    <div class="quiz">
-      <h3>🧠 Quiz — Capítulo 5</h3>
-      <p class="quiz-question">¿Los medicamentos curan el TDAH?</p>
-      <div class="quiz-options" id="q3-opts">
-        <div class="quiz-opt" onclick="answerQuiz(this,'q3','wrong')">Sí, el tratamiento completo elimina el trastorno</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q3','correct')">No, solo controlan los síntomas durante el período en que se toman</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q3','wrong')">Sí, en niños menores de 10 años sí existe cura</div>
-      </div>
-      <div class="quiz-feedback" id="q3-fb"></div>
-    </div>
-  </section>
-
-  <!-- CHAPTER 6 -->
-  <section class="chapter" id="ch6" data-chapter="6">
-    <div class="chapter-header">
-      <div class="chapter-num">06</div>
-      <h2>¿Qué afecciones pueden coexistir con el TDAH?</h2>
-    </div>
-
-    <p>Algunos niños con TDAH también padecen otras enfermedades o afecciones. Es importante conocerlas para buscar el tratamiento adecuado.</p>
-
-    <div class="card-grid">
-      <div class="card">
-        <div class="card-icon">📖</div>
-        <h3>Problemas de Aprendizaje</h3>
-        <p>Dificultad para leer, deletrear, escribir o matemáticas. En preescolares: problemas para entender ciertos sonidos o expresarse.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">😤</div>
-        <h3>Trastorno de Oposición Desafiante</h3>
-        <p>El niño es excesivamente terco o rebelde, discute frecuentemente con adultos y se niega a obedecer normas.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">⚠️</div>
-        <h3>Trastorno de Conducta</h3>
-        <p>Incluye mentir, robar, pelear o intimidar. Mayor riesgo de problemas escolares, legales o uso de sustancias.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">😟</div>
-        <h3>Ansiedad y Depresión</h3>
-        <p>Tratar el TDAH puede ayudar a disminuir la ansiedad o algunas formas de depresión.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🔄</div>
-        <h3>Trastorno Bipolar</h3>
-        <p>Cambios de estado de ánimo extremos: desde manía (ánimo excesivamente exaltado) hasta depresión.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🎭</div>
-        <h3>Síndrome de Tourette</h3>
-        <p>Muchos niños con síndrome de Tourette también tienen TDAH. Se manifiesta con tics nerviosos y gestos repetitivos.</p>
-      </div>
-    </div>
-
-    <div class="callout success">
-      <strong>Reconocimiento temprano</strong>
-      Reconocer los síntomas del TDAH y buscar ayuda oportunamente puede generar mejores resultados tanto para los niños afectados como para sus familias.
-    </div>
-  </section>
-
-  <!-- CHAPTER 7 -->
-  <section class="chapter" id="ch7" data-chapter="7">
-    <div class="chapter-header">
-      <div class="chapter-num">07</div>
-      <h2>¿Cómo puedo trabajar con la escuela de mi hijo?</h2>
-    </div>
-
-    <p>Si crees que tu hijo padece TDAH, puedes <strong>solicitar a la escuela una evaluación</strong> para determinar si califica para recibir servicios de educación especial.</p>
-
-    <div class="accordion">
-      <div class="accordion-item open">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          📋 Programa de Educación Individualizado (PEI)
-          <span class="accordion-arrow">▼</span>
-        </div>
-        <div class="accordion-body">
-          <p>Si tu hijo califica según la <strong>Ley de Educación para Personas con Discapacidades</strong>, el distrito escolar debe desarrollar un programa individualizado en un plazo de <strong>30 días</strong>.</p>
-        </div>
-      </div>
-      <div class="accordion-item">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          ⚖️ Sección 504 — Derechos de tu hijo
-          <span class="accordion-arrow">▼</span>
-        </div>
-        <div class="accordion-body">
-          <p>Aunque tu hijo no califique para educación especial, tiene derecho a recibir <strong>"educación pública adecuada gratuita"</strong> bajo la Sección 504 de la Ley de Rehabilitación de 1973, disponible para todos los niños con discapacidades.</p>
-        </div>
-      </div>
-      <div class="accordion-item">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          🔔 Al inicio del año escolar
-          <span class="accordion-arrow">▼</span>
-        </div>
-        <div class="accordion-body">
-          <p>Cada año trae un nuevo maestro. <strong>Notifica a los maestros</strong> que tu hijo tiene TDAH al inicio del año escolar o al cambiar de clase. El apoyo adicional ayudará a tu hijo a sobrellevar los cambios.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CHAPTER 8 -->
-  <section class="chapter" id="ch8" data-chapter="8">
-    <div class="chapter-header">
-      <div class="chapter-num">08</div>
-      <h2>¿Tienen necesidades especiales los adolescentes con TDAH?</h2>
-    </div>
-
-    <p>La mayoría de los niños con TDAH <strong>continúan presentando síntomas</strong> en la adolescencia. Algunos no son diagnosticados hasta esa etapa, especialmente los del tipo predominantemente inatento.</p>
-
-    <div class="fact-box">
-      <p>Los adolescentes con TDAH están involucrados en <strong>casi 4 veces más accidentes automovilísticos</strong> que quienes no tienen el trastorno. También reciben <strong>3 veces más multas por alta velocidad</strong>.</p>
-      <div class="fact-source">— Journal of Pediatrics</div>
-    </div>
-
-    <div class="two-col" style="margin-top:1.5rem">
+      <p><strong>No existe una sola prueba</strong> para diagnosticar el TDAH. Un profesional debe reunir información del niño, su conducta y su entorno. Los síntomas suelen aparecer entre los <strong>3 y 6 años</strong>.</p>
       <div class="callout info">
-        <strong>Desafíos comunes</strong>
-        <ul style="padding-left:1.2rem; margin-top:0.5rem; line-height:1.9; font-size:0.875rem">
-          <li>Mayor independencia y menos supervisión parental</li>
-          <li>Dificultad para seguir el tratamiento por cuenta propia</li>
-          <li>Impulsividad que puede llevar a conductas de riesgo</li>
-          <li>Problemas con las demandas académicas crecientes</li>
-        </ul>
+        <strong>¿Quién puede diagnosticarlo?</strong>
+        Pediatras, psiquiatras, psicólogos clínicos, enfermeras practicantes especializadas en salud mental.
+      </div>
+      <h3>Proceso de diagnóstico</h3>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-dot"></div><h4>1. Consulta con el pediatra</h4><p>Evaluación inicial o derivación a un especialista en salud mental infantil.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><h4>2. Descartar otras causas</h4><p>Convulsiones, problemas auditivos/visuales, infecciones, ansiedad, depresión o cambios familiares significativos.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><h4>3. Recolección de información</h4><p>Registros escolares y médicos, entrevistas a padres, maestros, entrenadores y otros adultos cercanos.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><h4>4. Evaluación del comportamiento</h4><p>¿Las conductas son excesivas y de largo plazo? ¿Ocurren en distintos ámbitos? ¿Son más frecuentes que en otros niños?</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><h4>5. Diagnóstico y plan de tratamiento</h4><p>Si el niño cumple los criterios, se diagnostica el trastorno y se diseña un plan personalizado.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: TRATAMIENTO -->
+  <div class="page" id="page-5">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 05</span>
+        <h2>¿Cómo se trata el TDAH?</h2>
+      </div>
+      <p>Los tratamientos se centran en <strong>reducir los síntomas</strong> y mejorar el funcionamiento diario. Se combinan medicamentos, psicoterapia y estrategias de organización.</p>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">💊</div><h3>Medicamentos</h3><p>Los estimulantes tienen un efecto calmante en el TDAH. Reducen hiperactividad e impulsividad y mejoran la concentración.</p></div>
+        <div class="card"><div class="card-icon">🧘</div><h3>Psicoterapia</h3><p>La terapia conductual ayuda a cambiar comportamientos, desarrollar habilidades sociales y fortalecer la relación familiar.</p></div>
+        <div class="card"><div class="card-icon">📚</div><h3>Educación</h3><p>Estrategias de organización, técnicas de estudio y manejo del tiempo para el niño y su familia.</p></div>
+      </div>
+      <h3 style="margin-top:1rem">Medicamentos aprobados por la FDA</h3>
+      <input type="text" class="med-search" id="med-search" placeholder="Buscar por nombre o componente..." oninput="filterMeds()">
+      <div class="table-wrap">
+        <table id="med-table">
+          <thead><tr><th>Nombre de marca</th><th>Componente genérico</th><th>Edad</th></tr></thead>
+          <tbody>
+            <tr><td>Adderall</td><td>Anfetamina</td><td>3+</td></tr>
+            <tr><td>Adderall XR</td><td>Anfetamina (liberación prolongada)</td><td>6+</td></tr>
+            <tr><td>Concerta</td><td>Metilfenidato (acción prolongada)</td><td>6+</td></tr>
+            <tr><td>Daytrana</td><td>Parche de metilfenidato</td><td>6+</td></tr>
+            <tr><td>Dexedrine</td><td>Dextroanfetamina</td><td>3+</td></tr>
+            <tr><td>Focalin</td><td>Dextroanfetamina</td><td>6+</td></tr>
+            <tr><td>Focalin XR</td><td>Dextroanfetamina (liberación prolongada)</td><td>6+</td></tr>
+            <tr><td>Methylin</td><td>Metilfenidato (solución oral)</td><td>6+</td></tr>
+            <tr><td>Ritalin</td><td>Metilfenidato</td><td>6+</td></tr>
+            <tr><td>Ritalin LA</td><td>Metilfenidato (acción prolongada)</td><td>6+</td></tr>
+            <tr><td>Strattera</td><td>Atomoxetina (no estimulante)</td><td>6+</td></tr>
+            <tr><td>Vyvanse</td><td>Dimesilato de lisdexanfetamina</td><td>6+</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout danger" style="margin-top:1rem">
+        <strong>Advertencia — Strattera (Atomoxetina)</strong>
+        Mayor riesgo de pensamientos suicidas en niños y adolescentes. Vigile su conducta diaria y consulte al médico ante cualquier cambio.
+      </div>
+      <h3 style="margin-top:1.5rem">Consejos para padres</h3>
+      <div class="tips-grid">
+        <div class="tip-card"><h4>🕐 Horario fijo</h4><p>Misma rutina todos los días desde que se levanta hasta que se acuesta.</p></div>
+        <div class="tip-card"><h4>📦 Un lugar para todo</h4><p>Mochilas, ropa y juguetes siempre en el mismo sitio.</p></div>
+        <div class="tip-card"><h4>✅ Reglas claras</h4><p>Normas consistentes que el niño pueda entender y seguir.</p></div>
+        <div class="tip-card"><h4>🎉 Elogios frecuentes</h4><p>Observa y celebra las buenas conductas. Espera positivo, no solo críticas.</p></div>
+        <div class="tip-card"><h4>🧩 Divide tareas</h4><p>Rompe las tareas grandes en pasos pequeños y manejables.</p></div>
+        <div class="tip-card"><h4>📋 Listas y agendas</h4><p>Cuadernos organizadores para tareas y compromisos del día.</p></div>
+      </div>
+      <div class="quiz">
+        <h3>🧠 Quiz — Capítulo 5</h3>
+        <p class="quiz-q">¿Los medicamentos curan el TDAH?</p>
+        <div class="quiz-opts" id="q3-opts">
+          <div class="quiz-opt" onclick="answerQuiz(this,'q3','wrong')">Sí, con el tratamiento completo el TDAH desaparece</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q3','correct')">No, solo controlan síntomas mientras se toman</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q3','wrong')">En niños menores de 10 sí existe cura</div>
+        </div>
+        <div class="quiz-fb" id="q3-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 6: AFECCIONES -->
+  <div class="page" id="page-6">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 06</span>
+        <h2>¿Qué afecciones pueden coexistir con el TDAH?</h2>
+      </div>
+      <p>Algunos niños con TDAH también padecen otras afecciones. Conocerlas es importante para un tratamiento completo y adecuado.</p>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">📖</div><h3>Problemas de aprendizaje</h3><p>Dificultad para leer, escribir, deletrear o matemáticas. En preescolares, problemas para expresarse.</p></div>
+        <div class="card"><div class="card-icon">😤</div><h3>Trastorno de oposición desafiante</h3><p>Niño excesivamente terco o rebelde, que discute con adultos y se niega a obedecer.</p></div>
+        <div class="card"><div class="card-icon">⚠️</div><h3>Trastorno de conducta</h3><p>Mentir, robar, pelear, intimidar. Mayor riesgo de problemas legales o con sustancias.</p></div>
+        <div class="card"><div class="card-icon">😟</div><h3>Ansiedad y depresión</h3><p>Tratar el TDAH puede ayudar a reducir también la ansiedad y ciertos tipos de depresión.</p></div>
+        <div class="card"><div class="card-icon">🔄</div><h3>Trastorno bipolar</h3><p>Cambios extremos de estado de ánimo: desde manía hasta depresión en períodos breves.</p></div>
+        <div class="card"><div class="card-icon">🎭</div><h3>Síndrome de Tourette</h3><p>Muchos niños con síndrome de Tourette también tienen TDAH: tics nerviosos, gestos repetitivos.</p></div>
       </div>
       <div class="callout success">
-        <strong>Estrategias que funcionan</strong>
-        <ul style="padding-left:1.2rem; margin-top:0.5rem; line-height:1.9; font-size:0.875rem">
-          <li>Normas claras y fáciles de entender</li>
-          <li>Lista de tareas del hogar con casillas</li>
-          <li>Comunicación, negociación y acuerdo</li>
-          <li>Castigos en rarísimas ocasiones</li>
-          <li>Continuar medicamentos y terapia</li>
-        </ul>
+        <strong>Clave para mejores resultados</strong>
+        Reconocer los síntomas del TDAH y buscar ayuda tempranamente genera mejores resultados para el niño y toda su familia.
       </div>
     </div>
+  </div>
 
-    <!-- Quiz 4 -->
-    <div class="quiz">
-      <h3>🧠 Quiz — Capítulo 8</h3>
-      <p class="quiz-question">¿Cuántas veces más multas de velocidad reciben los adolescentes con TDAH comparado con sus pares?</p>
-      <div class="quiz-options" id="q4-opts">
-        <div class="quiz-opt" onclick="answerQuiz(this,'q4','wrong')">El doble (2 veces más)</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q4','correct')">El triple (3 veces más)</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q4','wrong')">Cinco veces más</div>
+  <!-- PAGE 7: ESCUELA -->
+  <div class="page" id="page-7">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 07</span>
+        <h2>¿Cómo puedo trabajar con la escuela de mi hijo?</h2>
       </div>
-      <div class="quiz-feedback" id="q4-fb"></div>
-    </div>
-  </section>
-
-  <!-- CHAPTER 9 -->
-  <section class="chapter" id="ch9" data-chapter="9">
-    <div class="chapter-header">
-      <div class="chapter-num">09</div>
-      <h2>¿Pueden los adultos padecer del TDAH?</h2>
-    </div>
-
-    <p>Algunos niños con TDAH <strong>continúan teniendo el trastorno en la adultez</strong>. Muchos adultos no lo saben y han desarrollado sentimientos negativos sobre sí mismos tras años de dificultades no explicadas.</p>
-
-    <div class="callout warning">
-      <strong>Señales en adultos</strong>
-      Dificultad para organizarse, mantener un empleo, cumplir citas. Múltiples accidentes de tránsito. Historial de fracasos escolares o relaciones difíciles. Preferencia por "soluciones rápidas".
-    </div>
-
-    <h3 style="margin: 1.5rem 0 1rem; font-size:1rem">Tratamiento en adultos</h3>
-    <div class="card-grid">
-      <div class="card">
-        <div class="card-icon">💊</div>
-        <h3>Medicamentos</h3>
-        <p>Los mismos medicamentos usados en niños (incluyendo formas de liberación prolongada). Algunos antidepresivos también pueden usarse: Wellbutrin (bupropión), Effexor (venlafaxina).</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">📓</div>
-        <h3>Herramientas de organización</h3>
-        <p>Calendarios grandes, agendas, listas, recordatorios, lugar específico para llaves, facturas y papeles.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🧠</div>
-        <h3>Terapia Cognitivo-Conductual</h3>
-        <p>Ayuda a cambiar la imagen negativa de uno mismo, examinar experiencias pasadas y adaptarse a los cambios que conlleva el tratamiento.</p>
+      <p>Si crees que tu hijo tiene TDAH, puedes <strong>solicitar una evaluación a la escuela</strong> para determinar si califica para servicios de educación especial.</p>
+      <div class="accordion">
+        <div class="acc-item open">
+          <div class="acc-head" onclick="toggleAcc(this)">📋 Programa de Educación Individualizado (PEI) <span class="acc-arrow">▼</span></div>
+          <div class="acc-body"><p>Si el niño califica según la Ley de Educación para Personas con Discapacidades, el distrito escolar tiene <strong>30 días</strong> para desarrollar un programa personalizado.</p></div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">⚖️ Sección 504 — Derechos del estudiante <span class="acc-arrow">▼</span></div>
+          <div class="acc-body"><p>Aunque no califique para educación especial, tiene derecho a "educación pública adecuada gratuita" bajo la <strong>Sección 504 de la Ley de Rehabilitación de 1973</strong>, disponible en todas las escuelas públicas.</p></div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">🔔 Transiciones y nuevos años escolares <span class="acc-arrow">▼</span></div>
+          <div class="acc-body"><p>Cada año trae un nuevo maestro — algo especialmente difícil para niños con TDAH que necesitan estructura. <strong>Notifica siempre</strong> al nuevo maestro sobre el diagnóstico al inicio del año.</p></div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">🤝 ¿Cómo iniciar el proceso? <span class="acc-arrow">▼</span></div>
+          <div class="acc-body">
+            <ul>
+              <li>Habla con el maestro de tu hijo</li>
+              <li>Contacta al consejero escolar</li>
+              <li>Solicita al equipo de apoyo estudiantil una evaluación</li>
+              <li>Busca el Centro de Información y Capacitación para Padres de tu estado</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
 
-    <div class="callout success">
-      <strong>Un diagnóstico puede ser liberador</strong>
-      Para muchos adultos, recibir un diagnóstico de TDAH brinda un <strong>sentido de alivio</strong>. Les permite entender las razones de sus dificultades y acceder al tratamiento adecuado.
-    </div>
-  </section>
-
-  <!-- CHAPTER 10 -->
-  <section class="chapter" id="ch10" data-chapter="10">
-    <div class="chapter-header">
-      <div class="chapter-num">10</div>
-      <h2>¿Qué investigaciones se están realizando?</h2>
-    </div>
-
-    <p>La investigación sobre el TDAH atraviesa una <strong>etapa fascinante</strong>. Avances en genética, neuroimágenes e investigación conductual están mejorando nuestra comprensión del trastorno.</p>
-
-    <div class="card-grid">
-      <div class="card">
-        <div class="card-icon">🧬</div>
-        <h3>Genética</h3>
-        <p>El estudio PATS investiga genes específicos en niños preescolares que afectan la respuesta al metilfenidato.</p>
+  <!-- PAGE 8: ADOLESCENTES -->
+  <div class="page" id="page-8">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 08</span>
+        <h2>¿Tienen necesidades especiales los adolescentes con TDAH?</h2>
       </div>
-      <div class="card">
-        <div class="card-icon">🏫</div>
-        <h3>Estudio MTA</h3>
-        <p>Estudio de Tratamiento Multimodal del NIMH, uno de los más grandes y largos sobre TDAH en niños en edad escolar.</p>
+      <p>La mayoría de los niños con TDAH <strong>continúan presentando síntomas en la adolescencia</strong>. Algunos no son diagnosticados hasta esa etapa, especialmente los del tipo inatento.</p>
+      <div class="fact-box">
+        <p>Los adolescentes con TDAH están involucrados en <strong>casi 4 veces más accidentes automovilísticos</strong> y reciben <strong>3 veces más multas por exceso de velocidad</strong> que sus pares sin TDAH.</p>
+        <span class="fact-source">— Journal of Pediatrics / Cox et al., 2006</span>
       </div>
-      <div class="card">
-        <div class="card-icon">🔬</div>
-        <h3>Preescolares</h3>
-        <p>El estudio PATS encontró que dosis bajas de metilfenidato son seguras y eficaces en niños preescolares, aunque son más sensibles a los efectos secundarios.</p>
+      <div class="two-col" style="margin-top:1.25rem">
+        <div class="callout info">
+          <strong>Desafíos frecuentes</strong>
+          <ul style="padding-left:1rem; margin-top:0.4rem; line-height:1.9">
+            <li>Más independencia, menos supervisión</li>
+            <li>Dificultad para seguir el tratamiento solo</li>
+            <li>Impulsividad y conductas de riesgo</li>
+            <li>Demandas académicas crecientes</li>
+          </ul>
+        </div>
+        <div class="callout success">
+          <strong>Estrategias que ayudan</strong>
+          <ul style="padding-left:1rem; margin-top:0.4rem; line-height:1.9">
+            <li>Normas claras y fáciles de seguir</li>
+            <li>Comunicación y negociación</li>
+            <li>Listas de tareas con casillas</li>
+            <li>Continuar medicamentos y terapia</li>
+            <li>Castigo solo en casos extremos</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quiz">
+        <h3>🧠 Quiz — Capítulo 8</h3>
+        <p class="quiz-q">¿Cuántas veces más multas de velocidad reciben los adolescentes con TDAH vs. sus pares?</p>
+        <div class="quiz-opts" id="q4-opts">
+          <div class="quiz-opt" onclick="answerQuiz(this,'q4','wrong')">El doble (2 veces más)</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q4','correct')">El triple (3 veces más)</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q4','wrong')">Cinco veces más</div>
+        </div>
+        <div class="quiz-fb" id="q4-fb"></div>
       </div>
     </div>
+  </div>
 
-    <div class="callout info">
-      <strong>Futuro prometedor</strong>
-      Los científicos continúan buscando la base biológica del TDAH, estudiando cómo las diferencias en genes, estructura y función cerebral se combinan con experiencias de vida para generar el trastorno.
-    </div>
-
-    <!-- FINAL QUIZ -->
-    <div class="quiz" style="margin-top:2rem">
-      <h3>🏆 Quiz Final — ¿Cuánto aprendiste?</h3>
-      <p class="quiz-question">¿Cuántos meses como mínimo deben persistir los síntomas para diagnosticar TDAH en un niño?</p>
-      <div class="quiz-options" id="q5-opts">
-        <div class="quiz-opt" onclick="answerQuiz(this,'q5','wrong')">3 meses</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q5','correct')">6 meses</div>
-        <div class="quiz-opt" onclick="answerQuiz(this,'q5','wrong')">12 meses</div>
+  <!-- PAGE 9: ADULTOS -->
+  <div class="page" id="page-9">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 09</span>
+        <h2>¿Pueden los adultos padecer del TDAH?</h2>
       </div>
-      <div class="quiz-feedback" id="q5-fb"></div>
+      <p>Sí. Algunos niños con TDAH <strong>continúan con el trastorno en la adultez</strong> — y muchos adultos no lo saben. Años de dificultades no explicadas pueden generar sentimientos negativos sobre sí mismos.</p>
+      <div class="callout warning">
+        <strong>Señales en adultos</strong>
+        Dificultad para organizarse o mantener empleo, múltiples accidentes de tránsito, historial de fracasos escolares o relacionales, preferencia por "soluciones rápidas" en lugar de esfuerzo sostenido.
+      </div>
+      <h3>Tratamiento en adultos</h3>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">💊</div><h3>Medicamentos</h3><p>Los mismos usados en niños. También se usan antidepresivos como Wellbutrin (bupropión) o Effexor (venlafaxina), que afectan dopamina y norepinefrina.</p></div>
+        <div class="card"><div class="card-icon">📓</div><h3>Herramientas de organización</h3><p>Calendarios, listas, recordatorios, lugar fijo para llaves y documentos. Dividir tareas en pasos pequeños.</p></div>
+        <div class="card"><div class="card-icon">🧠</div><h3>Terapia Cognitivo-Conductual</h3><p>Trabaja la autoimagen negativa, examina experiencias pasadas y ayuda a adaptarse al tratamiento.</p></div>
+      </div>
+      <div class="callout success">
+        <strong>Un diagnóstico puede ser liberador</strong>
+        Para muchos adultos, recibir el diagnóstico por fin explica sus dificultades y abre la puerta a un tratamiento efectivo.
+      </div>
     </div>
+  </div>
 
-    <!-- Score Summary -->
-    <div class="score-summary" id="score-summary">
-      <div class="score-big" id="score-display">0/5</div>
-      <p style="margin-top:0.5rem; color:var(--text-muted)" id="score-msg">Completa todos los quizzes para ver tu puntaje</p>
+  <!-- PAGE 10: INVESTIGACIÓN -->
+  <div class="page" id="page-10">
+    <div class="page-card">
+      <div class="ch-header">
+        <span class="ch-badge">CAP. 10</span>
+        <h2>¿Qué investigaciones se están realizando?</h2>
+      </div>
+      <p>La investigación sobre el TDAH vive una etapa apasionante. Avances en <strong>genética, neuroimágenes e investigación conductual</strong> están mejorando nuestra comprensión del trastorno.</p>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">🧬</div><h3>Estudio PATS</h3><p>Investiga genes en niños preescolares. Descubrió que dosis bajas de metilfenidato son seguras y eficaces, aunque los preescolares son más sensibles a los efectos secundarios.</p></div>
+        <div class="card"><div class="card-icon">🏫</div><h3>Estudio MTA</h3><p>El mayor estudio a largo plazo del NIMH sobre tratamiento multimodal en niños en edad escolar con TDAH.</p></div>
+        <div class="card"><div class="card-icon">🔬</div><h3>Bases biológicas</h3><p>Científicos buscan cómo las diferencias genéticas y cerebrales se combinan con las experiencias de vida para generar el trastorno.</p></div>
+      </div>
+      <div class="callout info">
+        <strong>Futuro prometedor</strong>
+        Si algún día se identifican los genes responsables, podría ser posible prevenir el TDAH antes de que aparezcan los síntomas.
+      </div>
+
+      <!-- QUIZ FINAL -->
+      <div class="quiz">
+        <h3>🏆 Quiz Final</h3>
+        <p class="quiz-q">¿Cuántos meses mínimo deben persistir los síntomas para diagnosticar TDAH?</p>
+        <div class="quiz-opts" id="q5-opts">
+          <div class="quiz-opt" onclick="answerQuiz(this,'q5','wrong')">3 meses</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q5','correct')">6 meses</div>
+          <div class="quiz-opt" onclick="answerQuiz(this,'q5','wrong')">12 meses</div>
+        </div>
+        <div class="quiz-fb" id="q5-fb"></div>
+      </div>
+
+      <!-- SCORE -->
+      <div id="score-wrap" style="display:none" class="score-wrap">
+        <div class="score-big" id="score-num">0/5</div>
+        <div class="score-msg" id="score-msg"></div>
+      </div>
+
+      <div class="final-cta">
+        <h2>¡Completaste la guía! 🎉</h2>
+        <p>Ahora tienes bases sólidas para entender el TDAH. Si sospechas que tú o alguien cercano lo padece, consulta con un profesional de salud mental.</p>
+        <p>Más información oficial: <a href="https://www.nimh.nih.gov" target="_blank">www.nimh.nih.gov</a></p>
+      </div>
     </div>
+  </div>
 
-    <!-- Final CTA -->
-    <div class="final-cta">
-      <h2>¡Completaste la guía!</h2>
-      <p>Ahora tienes las bases para entender el TDAH. Recuerda: si sospechas que tú o alguien cercano puede tener TDAH, lo mejor es consultar con un profesional de salud mental.</p>
-      <p style="font-size:0.9rem">Para más información oficial: <a href="https://www.nimh.nih.gov" target="_blank">www.nimh.nih.gov</a></p>
-    </div>
-  </section>
+</div><!-- /book-viewport -->
 
-</main>
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="btn-nav" id="btn-prev" onclick="prevPage()" disabled>← <span>Anterior</span></button>
+  <div class="page-indicator">
+    <span class="page-label" id="page-label">Portada · 0 de 10</span>
+    <div class="page-dots" id="page-dots"></div>
+  </div>
+  <button class="btn-nav" id="btn-next" onclick="nextPage()"><span>Siguiente</span> →</button>
+</div>
+
+<!-- SWIPE HINT -->
+<div class="swipe-hint" id="swipe-hint">Desliza o usa las flechas del teclado</div>
 
 <script>
-// ── STATE ──
+// ── STATE ──────────────────────────────
+let currentPage = 0;
+const TOTAL = 11;
 let fontSize = 16;
 let isDark = false;
-let chaptersRead = new Set();
+let visitedPages = new Set([0]);
 let quizScores = {};
-let sidebarOpen = true;
+let panelOpen = false;
 
-// ── INIT ──
-window.addEventListener('DOMContentLoaded', () => {
-  observeChapters();
-  window.addEventListener('scroll', onScroll);
-  updateProgress();
+// ── INIT ────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildDots();
+  updateNav();
+  initSwipe();
+  showSwipeHint();
 
-  // Check system dark mode
-  if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    toggleDark();
-  }
+  if (window.matchMedia('(prefers-color-scheme: dark)').matches) toggleDark();
 
-  // Checklist listener
-  document.querySelectorAll('.checklist li').forEach(li => {
-    li.addEventListener('click', updateChecklistResult);
-  });
+  document.querySelectorAll('.checklist li').forEach(li =>
+    li.addEventListener('click', updateChecklistResult)
+  );
 });
 
-// ── SCROLL PROGRESS ──
-function onScroll() {
-  const doc = document.documentElement;
-  const scrolled = doc.scrollTop / (doc.scrollHeight - doc.clientHeight);
-  document.getElementById('progress-bar').style.width = (scrolled * 100) + '%';
-  updateActiveToc();
-}
+// Key navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextPage();
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevPage();
+});
 
-// ── INTERSECTION OBSERVER ──
-function observeChapters() {
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        chaptersRead.add(e.target.id);
-        updateProgress();
-      }
+// ── PAGE NAVIGATION ─────────────────────
+function goToPage(n, direction) {
+  if (n < 0 || n >= TOTAL || n === currentPage) { closePanel(); return; }
+
+  const dir = direction !== undefined ? direction : (n > currentPage ? 1 : -1);
+  const outClass = dir > 0 ? 'exit-left' : 'exit-right';
+  const old = currentPage;
+
+  // Exit current
+  const leaving = document.getElementById('page-' + old);
+  leaving.classList.remove('active');
+  leaving.classList.add(outClass);
+
+  // Enter new
+  currentPage = n;
+  visitedPages.add(n);
+  const entering = document.getElementById('page-' + n);
+  entering.style.transform = dir > 0 ? 'translateX(60px)' : 'translateX(-60px)';
+  entering.style.opacity = '0';
+  entering.classList.add('active');
+
+  // Animate in
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      entering.style.transform = '';
+      entering.style.opacity = '';
     });
-  }, { threshold: 0.15 });
-
-  document.querySelectorAll('.chapter, .cover').forEach(el => obs.observe(el));
-}
-
-// ── PROGRESS ──
-function updateProgress() {
-  const total = 11; // cover + 10 chapters
-  const pct = Math.round((chaptersRead.size / total) * 100);
-  document.getElementById('toc-progress').style.width = pct + '%';
-  document.getElementById('reading-stats').textContent = 'Progreso: ' + pct + '%';
-}
-
-// ── ACTIVE TOC ──
-function updateActiveToc() {
-  const sections = document.querySelectorAll('.chapter, .cover');
-  const tocBtns = document.querySelectorAll('.toc-item');
-  let current = '';
-  sections.forEach(s => {
-    const rect = s.getBoundingClientRect();
-    if (rect.top <= 100) current = s.id;
   });
-  tocBtns.forEach(b => {
-    b.classList.toggle('active', b.getAttribute('onclick').includes(current));
+
+  // Scroll new page to top
+  entering.scrollTop = 0;
+
+  // Clean up exit class after transition
+  setTimeout(() => leaving.classList.remove(outClass), 450);
+
+  updateNav();
+  closePanel();
+}
+
+function nextPage() { goToPage(currentPage + 1, 1); }
+function prevPage() { goToPage(currentPage - 1, -1); }
+
+// ── UPDATE NAV ─────────────────────────
+const chapterNames = [
+  'Portada',
+  '¿Qué es el TDAH?',
+  'Síntomas',
+  'Causas',
+  'Diagnóstico',
+  'Tratamiento',
+  'Afecciones relacionadas',
+  'TDAH en la escuela',
+  'Adolescentes',
+  'Adultos con TDAH',
+  'Investigación actual'
+];
+
+function updateNav() {
+  document.getElementById('btn-prev').disabled = currentPage === 0;
+  document.getElementById('btn-next').disabled = currentPage === TOTAL - 1;
+  document.getElementById('page-label').textContent =
+    chapterNames[currentPage] + ' · ' + currentPage + ' de ' + (TOTAL - 1);
+
+  // Dots
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentPage);
+    d.classList.toggle('visited', visitedPages.has(i) && i !== currentPage);
   });
+
+  // Sidebar items
+  document.querySelectorAll('.ch-item').forEach((el, i) => {
+    el.classList.toggle('active', i === currentPage);
+  });
+
+  // Progress
+  const pct = Math.round((visitedPages.size / TOTAL) * 100);
+  document.getElementById('ch-progress').style.width = pct + '%';
+  document.getElementById('ch-stats').textContent = 'Progreso: ' + pct + '%';
 }
 
-// ── SCROLL TO ──
-function scrollTo(id) {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// ── SIDEBAR ──
-function toggleSidebar() {
-  const sb = document.getElementById('sidebar');
-  const main = document.getElementById('main');
-  sidebarOpen = !sidebarOpen;
-  if (window.innerWidth <= 768) {
-    sb.classList.toggle('open', sidebarOpen);
-  } else {
-    sb.classList.toggle('hidden', !sidebarOpen);
-    main.classList.toggle('full', !sidebarOpen);
+// ── DOTS ────────────────────────────────
+function buildDots() {
+  const wrap = document.getElementById('page-dots');
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goToPage(i);
+    d.title = chapterNames[i];
+    wrap.appendChild(d);
   }
 }
 
-// ── DARK MODE ──
+// ── SWIPE ───────────────────────────────
+function initSwipe() {
+  const vp = document.querySelector('.book-viewport');
+  let startX = 0, startY = 0;
+  vp.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  vp.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      dx < 0 ? nextPage() : prevPage();
+    }
+  }, { passive: true });
+}
+
+function showSwipeHint() {
+  const hint = document.getElementById('swipe-hint');
+  hint.classList.add('show');
+  setTimeout(() => hint.classList.remove('show'), 2800);
+}
+
+// ── PANEL ───────────────────────────────
+function togglePanel() {
+  panelOpen = !panelOpen;
+  document.getElementById('chapters-panel').classList.toggle('open', panelOpen);
+  document.getElementById('overlay').classList.toggle('show', panelOpen);
+}
+function closePanel() {
+  if (!panelOpen) return;
+  panelOpen = false;
+  document.getElementById('chapters-panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ── DARK MODE ────────────────────────────
 function toggleDark() {
   isDark = !isDark;
   document.body.setAttribute('data-dark', isDark);
   document.getElementById('dark-btn').textContent = isDark ? '☀️' : '🌙';
 }
 
-// ── FONT SIZE ──
-function changeFontSize(delta) {
-  fontSize = Math.min(22, Math.max(13, fontSize + delta));
+// ── FONT SIZE ────────────────────────────
+function changeFontSize(d) {
+  fontSize = Math.min(22, Math.max(13, fontSize + d));
   document.body.style.fontSize = fontSize + 'px';
-  document.getElementById('font-size-display').textContent = fontSize + 'px';
+  document.getElementById('font-size-display').textContent = fontSize;
 }
 
-// ── TYPE TABS ──
-function showType(type) {
+// ── TYPE TABS ────────────────────────────
+function showType(type, btn) {
   document.querySelectorAll('.type-content').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.type-tab').forEach(el => el.classList.remove('active'));
   document.getElementById('type-' + type).classList.add('active');
-  event.currentTarget.classList.add('active');
+  if (btn) btn.classList.add('active');
 }
 
-// ── CHECKLIST ──
-function toggleCheck(el) {
-  el.classList.toggle('checked');
-  updateChecklistResult();
-}
-
+// ── CHECKLIST ────────────────────────────
+function toggleCheck(el) { el.classList.toggle('checked'); }
 function updateChecklistResult() {
-  const allItems = document.querySelectorAll('.checklist li');
   const checked = document.querySelectorAll('.checklist li.checked').length;
   const result = document.getElementById('checklist-result');
   if (checked > 0) {
     result.style.display = 'block';
-    result.innerHTML = `<strong>Has marcado ${checked} síntoma${checked !== 1 ? 's' : ''}.</strong> Recuerda: esto es solo informativo. Un diagnóstico oficial requiere evaluación profesional.`;
+    result.innerHTML = `<strong>Marcaste ${checked} síntoma${checked !== 1 ? 's' : ''}.</strong> Recuerda: esto es informativo. Solo un profesional puede hacer un diagnóstico.`;
   } else {
     result.style.display = 'none';
   }
 }
 
-// ── ACCORDION ──
-function toggleAccordion(header) {
-  const item = header.parentElement;
+// ── ACCORDION ────────────────────────────
+function toggleAcc(head) {
+  const item = head.parentElement;
   const wasOpen = item.classList.contains('open');
-  // Close all in same parent
-  header.closest('.accordion').querySelectorAll('.accordion-item').forEach(i => i.classList.remove('open'));
+  head.closest('.accordion').querySelectorAll('.acc-item').forEach(i => i.classList.remove('open'));
   if (!wasOpen) item.classList.add('open');
 }
 
-// ── MED TABLE SEARCH ──
+// ── MED SEARCH ────────────────────────────
 function filterMeds() {
   const q = document.getElementById('med-search').value.toLowerCase();
   document.querySelectorAll('#med-table tbody tr').forEach(row => {
-    const text = row.textContent.toLowerCase();
-    row.classList.toggle('hidden-row', q && !text.includes(q));
+    row.classList.toggle('hidden-row', q.length > 0 && !row.textContent.toLowerCase().includes(q));
   });
 }
 
-// ── QUIZ ──
-const quizAnswers = {
-  q1: 'El tipo combinado (hiperactivo-impulsivo e inatento) es el más común.',
-  q2: 'Correcto. La ciencia descarta el vínculo entre azúcar y TDAH.',
-  q3: 'Correcto. Los medicamentos controlan síntomas pero no curan el TDAH.',
-  q4: 'Correcto. Los adolescentes con TDAH reciben 3 veces más multas de velocidad.',
-  q5: 'Correcto. Los síntomas deben persistir al menos 6 meses para el diagnóstico.'
+// ── QUIZ ─────────────────────────────────
+const quizExplanations = {
+  q1: 'El tipo combinado (hiperactivo-impulsivo e inatento) es el más frecuente en niños.',
+  q2: 'La ciencia descarta el vínculo entre azúcar y TDAH en estudios controlados.',
+  q3: 'Los medicamentos controlan síntomas durante el tiempo que se toman, pero no curan el trastorno.',
+  q4: 'Los adolescentes con TDAH reciben 3 veces más multas de velocidad según estudios de la NHTSA.',
+  q5: 'Los síntomas deben persistir al menos 6 meses para el diagnóstico, según el DSM.'
 };
 
-function answerQuiz(el, quizId, result) {
-  const opts = document.querySelectorAll('#' + quizId + '-opts .quiz-opt');
+function answerQuiz(el, id, result) {
+  const opts = document.querySelectorAll('#' + id + '-opts .quiz-opt');
   opts.forEach(o => o.classList.add('disabled'));
   el.classList.add(result);
-  // Mark correct
   if (result === 'wrong') {
     opts.forEach(o => {
       if (o.getAttribute('onclick').includes("'correct'")) o.classList.add('correct');
     });
   }
-  const fb = document.getElementById(quizId + '-fb');
+  const fb = document.getElementById(id + '-fb');
   fb.classList.add('show', result === 'correct' ? 'ok' : 'fail');
-  fb.textContent = result === 'correct' ? '✅ ' + quizAnswers[quizId] : '❌ Respuesta incorrecta. ' + quizAnswers[quizId];
+  fb.textContent = (result === 'correct' ? '✅ ' : '❌ ') + quizExplanations[id];
 
-  quizScores[quizId] = result === 'correct' ? 1 : 0;
+  quizScores[id] = result === 'correct' ? 1 : 0;
   updateScore();
 }
 
 function updateScore() {
   const total = Object.keys(quizScores).length;
   const correct = Object.values(quizScores).reduce((a, b) => a + b, 0);
-  const summary = document.getElementById('score-summary');
-  summary.classList.add('show');
-  document.getElementById('score-display').textContent = correct + '/' + total;
-  const msgs = [
-    'Sigue leyendo para completar más quizzes.',
-    '¡Buen comienzo! Continúa leyendo.',
-    '¡Bien hecho! Vas por buen camino.',
-    '¡Excelente! Muy buen dominio del tema.',
-    '¡Perfecto! Dominas el tema del TDAH.',
-    '🏆 ¡Resultado perfecto! Eres un experto en TDAH.'
-  ];
-  document.getElementById('score-msg').textContent = msgs[Math.min(correct, 5)];
+  const wrap = document.getElementById('score-wrap');
+  if (wrap) {
+    wrap.style.display = 'block';
+    document.getElementById('score-num').textContent = correct + '/' + total;
+    const msgs = [
+      'Completa los quizzes de cada capítulo.',
+      '¡Buen comienzo! Sigue leyendo.',
+      '¡Bien! Vas por buen camino.',
+      '¡Excelente conocimiento del tema!',
+      '¡Muy bien! Dominas el TDAH.',
+      '🏆 ¡Perfecto! Eres un experto en TDAH.'
+    ];
+    document.getElementById('score-msg').textContent = msgs[Math.min(correct, 5)];
+  }
 }
 </script>
 </body>
